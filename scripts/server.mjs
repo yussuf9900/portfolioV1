@@ -7,8 +7,7 @@ const server = http.createServer(async(req,res)=>{
  try {
   const url = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   const asset = url.startsWith('/sequence') || url.startsWith('/media/') || url.startsWith('/documents/');
-  const localUrl = !process.argv[2] && /^\/vendor\/three\.(module|core)\.js$/.test(url) ? url.replace('/vendor/', '/node_modules/three/build/') : url;
-  const file = path.resolve(root, (asset && !process.argv[2] ? 'public/' : '') + (url === '/' ? 'index.html' : localUrl.slice(1)));
+  const file = path.resolve(root, (asset && !process.argv[2] ? 'public/' : '') + (url === '/' ? 'index.html' : url.slice(1)));
   if(!file.startsWith(root + path.sep)) throw Error();
   const info = await stat(file);
   if(!info.isFile()) throw Error();

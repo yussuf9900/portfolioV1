@@ -116,7 +116,7 @@ function setMotion() {
  const button = document.querySelector('#motion');
  button.setAttribute('aria-pressed', String(paused));
  button.innerHTML = paused ? 'Animations : en pause <span>▷</span>' : 'Animations : actives <span>Ⅱ</span>';
- document.dispatchEvent(new Event('atelier-motion'));
+ syncHeroVideo();
 }
 document.querySelector('#motion').addEventListener('click', () => {
  paused = !paused;
@@ -126,15 +126,26 @@ reduced.addEventListener('change', event => {
  paused = event.matches;
  setMotion();
 });
-setMotion();
+const heroVideo = document.querySelector('#hero-video');
+let heroVisible = false;
 
-function loadAtelier() {
- if (paused || navigator.connection?.saveData) return;
- document.removeEventListener('atelier-motion', loadAtelier);
- import('./atelier.js').then(module => module.mountAtelier()).catch(() => {});
+function syncHeroVideo() {
+ if (paused || document.hidden || !heroVisible || navigator.connection?.saveData) {
+  heroVideo.pause();
+  return;
+ }
+ if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
+ heroVideo.play().catch(() => {});
 }
-document.addEventListener('atelier-motion', loadAtelier);
-requestAnimationFrame(() => setTimeout(loadAtelier, 0));
+
+new IntersectionObserver(([entry]) => {
+ heroVisible = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+ syncHeroVideo();
+}, { threshold: 0.15 }).observe(heroVideo);
+document.addEventListener('visibilitychange', syncHeroVideo);
+heroVideo.addEventListener('playing', () => heroVideo.classList.add('playing'));
+heroVideo.addEventListener('pause', () => heroVideo.classList.remove('playing'));
+setMotion();
 
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 document.querySelectorAll('.project-visual,.credential-card,.portrait-card').forEach(card => {

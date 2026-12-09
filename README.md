@@ -1,6 +1,6 @@
 # Youssou Sall — Portfolio
 
-Portfolio français responsive en HTML, CSS et JavaScript natif. Le rendu 3D utilise Three.js. Node.js 20+ recommandé.
+Portfolio français responsive en HTML, CSS et JavaScript natif. Node.js 20+ recommandé.
 
 ## Lancement
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Ouvrir l’adresse affichée dans le terminal (http://localhost:5173 par défaut). Si le port est occupé, le serveur essaie automatiquement les suivants, jusqu’à 5193. `npm install` installe le moteur 3D. Le site sert ensuite les modules localement.
+Ouvrir l’adresse affichée dans le terminal (http://localhost:5173 par défaut). Si le port est occupé, le serveur essaie automatiquement les suivants, jusqu’à 5193.
 
 ```bash
 npm run build
@@ -18,13 +18,11 @@ npm run preview
 
 Le dossier `dist/` est autonome et peut être servi par un hébergement statique. Ne pas ouvrir directement index.html avec file://. Les Google Fonts sont facultatives : des polices système prennent le relais hors connexion.
 
-## Atelier 3D
+## Film d’accueil
 
-Le scroll natif pilote la caméra dans une scène Three.js créée en code. Les trois chapitres montrent le poste de développement, les couches d’une application et une chaîne DevSecOps de démonstration. Les textes et les liens sont en HTML. Le bouton de pause, la préférence de réduction des mouvements, le mode économie de données et l’absence de WebGL2 donnent accès à des vues fixes tirées de la scène.
+L’accueil reprend le travelling généré conservé dans l’historique Git. Le MP4 sans piste sonore est chargé quand l’accueil est visible et mis en pause hors écran. Une affiche WebP est affichée avec le bouton de pause, la réduction des mouvements, le mode économie de données ou en cas d’échec de lecture.
 
-Le rendu est déclenché à la demande avec une densité de pixels plafonnée sur mobile. Le build statique copie les modules Three.js et leur licence dans `dist/vendor/`. La vidéo secondaire reste disponible dans les projets et se lance à la demande.
-
-Les deux séquences WebP et `scripts/prepare-media.py` proviennent de la version précédente. Les séquences ne sont plus demandées pendant la visite.
+Une démonstration DevSecOps est accessible dans un panneau replié. Le film secondaire reste disponible dans les projets.
 
 ## Contenu
 

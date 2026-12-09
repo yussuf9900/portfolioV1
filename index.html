@@ -11,11 +11,11 @@
 <a class="skip" href="#about">Aller au contenu</a>
 <header class="header"><a class="logo" href="#home" aria-label="Youssou Sall, accueil">ys<span>®</span><i></i></a><nav aria-label="Navigation principale"><a href="#about">À propos</a><a href="#skills">Expertises</a><a href="#projects">Projets <sup>05</sup></a><a href="#journey">Parcours</a><a href="#credentials">Diplômes & CV</a></nav><a class="header-contact" href="#contact">Parlons de votre projet <span>↗</span></a><button class="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button></header>
 <main>
-<div class="atelier" id="atelier">
-  <div class="atelier-backdrop" aria-hidden="true">
-    <div class="atelier-stage"><canvas id="atelier-canvas"></canvas></div>
-  </div>
 <section class="hero-track" id="home" aria-label="Présentation et traversée numérique"><div class="hero">
+<div class="hero-film" aria-hidden="true">
+ <video id="hero-video" muted playsinline loop preload="none" poster="/media/hero-immersion.webp" data-src="/media/hero-immersion.mp4"></video>
+</div>
+<div class="hero-shade"></div>
 <div class="orbit-label"><span class="cross">+</span> CREATIVE DEVELOPER<br><span class="coordinates">14.75° N — 17.40° W</span></div>
 <div class="hero-content"><div class="eyebrow"><span class="status-dot"></span> DISPONIBLE POUR DE NOUVELLES AVENTURES</div><p class="intro">Hello, moi c’est Youssou.</p><h1>Le code.<br>La créativité.<br><span>L’impact.</span></h1><p class="hero-description"><strong>Youssou Sall — Développeur Web & Mobile créatif</strong><br>avec une touche cybersécurité.<br><span>Je transforme des idées en expériences vivantes.</span></p><div class="actions"><a class="button primary" href="#projects">Voir mes projets <span>↗</span></a><a class="button secondary" href="#contact">Me contacter <span>↗</span></a></div></div>
 <div class="portrait-stage">
@@ -27,42 +27,13 @@
  </figure>
  <span class="portrait-caption">DAKAR, SÉNÉGAL / DESIGN × CODE</span>
 </div>
-<div class="hero-bottom"><a href="#atelier-code" class="scroll-hint"><span>↓</span> VISITER L’ATELIER 3D</a><div class="experience-controls"><button type="button" id="sound" class="motion sound-toggle" aria-pressed="true">Son : prêt au clic <span aria-hidden="true">◉</span></button><button type="button" id="motion" class="motion" aria-pressed="false">Animations : actives <span>Ⅱ</span></button></div></div>
+<div class="hero-bottom"><a href="#projects" class="scroll-hint"><span>↓</span> DÉCOUVRIR LES PROJETS</a><div class="experience-controls"><button type="button" id="sound" class="motion sound-toggle" aria-pressed="true">Son : prêt au clic <span aria-hidden="true">◉</span></button><button type="button" id="motion" class="motion" aria-pressed="false">Animations : actives <span>Ⅱ</span></button></div></div>
 </div></section>
-<div class="atelier-story">
-  <nav class="atelier-nav" aria-label="Chapitres de l’atelier">
-    <a href="#atelier-code">Code</a><a href="#atelier-build">Architecture</a><a href="#atelier-secure">DevSecOps</a><a href="#projects">Projets ↗</a>
-  </nav>
-  <section class="atelier-chapter" id="atelier-code">
-    <div class="atelier-card">
-      <p class="atelier-kicker">01 / ÉCRIRE</p>
-      <h2>Du code à l’interface.</h2>
-      <p>Un type décrit les données attendues. L’interface peut ensuite afficher leur état de façon prévisible.</p>
-      <pre><code><span>type</span> Project = {
-  title: string
-  status: 'draft' | 'ready'
-}</code></pre>
-    </div>
-  </section>
-  <section class="atelier-chapter" id="atelier-build">
-    <div class="atelier-card">
-      <p class="atelier-kicker">02 / CONSTRUIRE</p>
-      <h2>Trois couches, une application.</h2>
-      <p>L’interface affiche les données, l’API applique les règles et la base conserve les informations.</p>
-      <ol class="atelier-layers"><li>Interface</li><li>API</li><li>Données</li></ol>
-    </div>
-  </section>
-  <section class="atelier-chapter" id="atelier-secure">
-    <div class="atelier-card">
-      <p class="atelier-kicker">03 / VÉRIFIER ET DÉPLOYER</p>
-      <h2>Du commit au déploiement.</h2>
-      <p>Démonstration d’une chaîne DevSecOps. L’artefact traverse les contrôles avant sa mise en ligne.</p>
-      <ol class="atelier-pipeline"><li>Tests</li><li>Dépendances</li><li>Secrets</li><li>Déploiement</li></ol>
-      <a class="button primary" href="#projects">Découvrir mes projets ↗</a>
-    </div>
-  </section>
-</div>
-</div>
+<details class="atelier-summary" id="atelier">
+ <summary>Du code au déploiement</summary>
+ <p>Dans cette démonstration DevSecOps, une modification passe par les tests, le contrôle des dépendances et la recherche de secrets avant sa mise en ligne.</p>
+ <ol><li>Code</li><li>Tests</li><li>Dépendances</li><li>Secrets</li><li>Déploiement</li></ol>
+</details>
 <section id="projects" class="section projects"><div class="section-label"><span>01 / PROJETS SÉLECTIONNÉS</span><span>EXPLORER. CONSTRUIRE. AFFINER.</span></div><div class="section-heading"><h2>Du code.<br><em>Du concret.</em><span class="count">(05)</span></h2><p>Des univers différents,<br>la même attention aux détails.</p></div><div class="project-grid" id="project-grid"></div>
 <div class="immersion"><img src="/media/portal.webp" loading="lazy" alt="Portail électrique bleu dans une ville numérique futuriste"><div><span class="eyebrow">BONUS LEVEL / MON UNIVERS CRÉATIF</span><h3>Au-delà de l’interface.</h3><button class="button secondary" id="open-film">Explorer l’immersion <span>▷</span></button></div><span class="film-duration">FILM DIGITAL — 00:10</span></div></section>
 <section id="about" class="section about"><div class="section-label"><span>02 / À PROPOS</span><span>LE DÉVELOPPEUR DERRIÈRE L’ÉCRAN</span></div><div class="about-grid"><h2>Curieux par nature.<br>Créatif <em>par code.</em></h2><div><p class="large-copy">J’aime quand une interface ne se contente pas de fonctionner, mais donne envie d’explorer.</p><p>Je suis Youssou Sall, développeur web et mobile basé à Dakar. Je conçois des sites et applications web et mobiles, avec une attention particulière aux interfaces interactives, aux performances et à l’expérience utilisateur.</p><p>Titulaire d’un BTS en Informatique Industrielle et Réseau, je poursuis une licence en Sciences informatiques et Mathématiques de la Cybersécurité. La forensique, la sécurité réseau et l’analyse des vulnérabilités renforcent ma manière de construire des applications robustes.</p><div class="about-meta"><span><i class="status-dot"></i> PIKINE, DAKAR, SÉNÉGAL</span><span>WEB × MOBILE × CYBERSÉCURITÉ</span></div></div></div></section>
