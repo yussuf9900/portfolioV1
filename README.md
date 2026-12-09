@@ -1,6 +1,6 @@
 # Youssou Sall — Portfolio
 
-Portfolio français responsive en HTML, CSS et JavaScript natif. Node.js 20+ recommandé.
+Portfolio français responsive en HTML, CSS et JavaScript natif. Aucune dépendance npm. Node.js 20+ recommandé.
 
 ## Lancement
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Ouvrir l’adresse affichée dans le terminal (http://localhost:5173 par défaut). Si le port est occupé, le serveur essaie automatiquement les suivants, jusqu’à 5193.
+Ouvrir l’adresse affichée dans le terminal (http://localhost:5173 par défaut). Si le port est occupé, le serveur essaie automatiquement les suivants, jusqu’à 5193. `npm install` est facultatif : aucune dépendance externe n’est nécessaire.
 
 ```bash
 npm run build
@@ -18,15 +18,30 @@ npm run preview
 
 Le dossier `dist/` est autonome et peut être servi par un hébergement statique. Ne pas ouvrir directement index.html avec file://. Les Google Fonts sont facultatives : des polices système prennent le relais hors connexion.
 
-## Film d’accueil
+## Choix des vidéos
 
-L’accueil reprend le travelling généré conservé dans l’historique Git. Le MP4 sans piste sonore est chargé quand l’accueil est visible et mis en pause hors écran. Une affiche WebP est affichée avec le bouton de pause, la réduction des mouvements, le mode économie de données ou en cas d’échec de lecture.
+Les deux sources font 10 secondes, en 1920 × 1080 à 24 images/seconde. Planches de comparaison : `analysis/video-0.jpg` et `analysis/video-1.jpg`.
 
-## Traversée de Dakar au déploiement
+- **Camera traveling through digital** : progression cohérente entre tunnel de code cyan, interfaces mobiles, réseau et boucliers dorés, puis accélération en particules. Le travelling continu convient particulièrement au scroll. Les interfaces générées sont des éléments d’ambiance : leur texte ne doit pas servir de contenu lisible. Une ombre sur la gauche protège la lisibilité du texte du hero.
+- **Cybernetic hand shattering glitch** : couloir vert, silhouettes rouges, fragments magenta et portail bleu. Plus spectaculaire et plus proche d’un jeu à la première personne, avec des ruptures visuelles plus rapides. Elle complète le projet mais serait trop agitée sous la présentation professionnelle.
+- **Décision** : première vidéo dans le hero ; seconde dans un film optionnel lancé volontairement près des projets. Pas de fusion, pour préserver le rythme cohérent de la première et éviter une rupture chromatique. Audio supprimé du film secondaire.
 
-Trois films originaux de six secondes accompagnent la lecture. Le premier montre une évocation générée de la corniche, le deuxième les couches d’une application dans une chambre optique, le troisième une chaîne DevSecOps de démonstration. Le scroll pilote la position dans chaque film, avec fondus entre les chapitres. Le menu permet de rejoindre chaque chapitre ou d’aller directement aux projets depuis l’accueil.
+## Médias et performance
 
-Les décors générés sont dans `analysis/film-plates/`. Le script `python3 scripts/render-films.py` produit les MP4 et les images fixes avec Pillow et FFmpeg. Le rendu ajoute le mouvement de caméra et les éléments d’interface. L’option de mouvement réduit conserve les trois chapitres et leurs images fixes. Le film secondaire reste accessible dans les projets.
+- Desktop : 120 images WebP, 1280 × 720, 12 images par seconde, environ 6 Mo au total.
+- Mobile / économie de données : 60 images WebP, 640 × 360, 6 images par seconde, environ 1,3 Mo au total.
+- Le scroll choisit l’image sur l’ensemble des 10 secondes ; aucun défilement n’est intercepté.
+- Chargement de l’image demandée et de ses voisines, trois requêtes concurrentes maximum, cache applicatif limité à 18 images. La dernière image disponible reste visible pendant le chargement. Le cache HTTP permet de revisiter une partie déjà chargée.
+- Fond statique dès l’affichage. Canvas limité à un ratio de pixels de 1,5. `prefers-reduced-motion` affiche une image fixe ; le bouton du hero permet aussi de suspendre la séquence et les transitions.
+- Film secondaire compressé à 960 px, `preload="none"`, lecture seulement sur demande et pause à la fermeture.
+
+Pour régénérer les médias avec Python 3 et FFmpeg (support WebP), depuis la racine :
+
+```bash
+python3 scripts/prepare-media.py
+```
+
+Le script utilise `imageio-ffmpeg` si installé, sinon la commande `ffmpeg` (ou le chemin indiqué dans `FFMPEG`). Les vidéos originales restent intactes et ne sont pas copiées dans le build.
 
 ## Contenu
 
