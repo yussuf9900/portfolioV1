@@ -117,6 +117,7 @@ function setMotion() {
  button.setAttribute('aria-pressed', String(paused));
  button.innerHTML = paused ? 'Animations : en pause <span>▷</span>' : 'Animations : actives <span>Ⅱ</span>';
  syncHeroVideo();
+ document.dispatchEvent(new Event('story-motion'));
 }
 document.querySelector('#motion').addEventListener('click', () => {
  paused = !paused;
@@ -145,6 +146,7 @@ new IntersectionObserver(([entry]) => {
 document.addEventListener('visibilitychange', syncHeroVideo);
 heroVideo.addEventListener('playing', () => heroVideo.classList.add('playing'));
 heroVideo.addEventListener('pause', () => heroVideo.classList.remove('playing'));
+import('./story.js').then(({ mountStory }) => mountStory());
 setMotion();
 
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');

@@ -22,7 +22,11 @@ Le dossier `dist/` est autonome et peut être servi par un hébergement statique
 
 L’accueil reprend le travelling généré conservé dans l’historique Git. Le MP4 sans piste sonore est chargé quand l’accueil est visible et mis en pause hors écran. Une affiche WebP est affichée avec le bouton de pause, la réduction des mouvements, le mode économie de données ou en cas d’échec de lecture.
 
-Une démonstration DevSecOps est accessible dans un panneau replié. Le film secondaire reste disponible dans les projets.
+## Traversée de Dakar au déploiement
+
+Trois films originaux de six secondes accompagnent la lecture. Le premier montre une évocation générée de la corniche, le deuxième les couches d’une application dans une chambre optique, le troisième une chaîne DevSecOps de démonstration. Le scroll pilote la position dans chaque film, avec fondus entre les chapitres. Le menu permet de rejoindre chaque chapitre ou d’aller directement aux projets depuis l’accueil.
+
+Les décors générés sont dans `analysis/film-plates/`. Le script `python3 scripts/render-films.py` produit les MP4 et les images fixes avec Pillow et FFmpeg. Le rendu ajoute le mouvement de caméra et les éléments d’interface. L’option de mouvement réduit conserve les trois chapitres et leurs images fixes. Le film secondaire reste accessible dans les projets.
 
 ## Contenu
 

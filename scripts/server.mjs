@@ -1,5 +1,6 @@
 import http from 'node:http';
-import {readFile, stat} from 'node:fs/promises';
+import {createReadStream} from 'node:fs';
+import {stat} from 'node:fs/promises';
 import path from 'node:path';
 const root = path.resolve(process.argv[2] || '.');
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.mp4':'video/mp4','.svg':'image/svg+xml','.pdf':'application/pdf'};
@@ -11,8 +12,32 @@ const server = http.createServer(async(req,res)=>{
   if(!file.startsWith(root + path.sep)) throw Error();
   const info = await stat(file);
   if(!info.isFile()) throw Error();
-  res.writeHead(200,{'Content-Type':types[path.extname(file)] || 'application/octet-stream','Cache-Control': asset ? 'public, max-age=86400' : 'no-cache'});
-  res.end(await readFile(file));
+  const headers = {
+   'Content-Type': types[path.extname(file)] || 'application/octet-stream',
+   'Cache-Control': asset ? 'public, max-age=86400' : 'no-cache',
+   'Accept-Ranges': 'bytes',
+  };
+  let start = 0;
+  let end = info.size - 1;
+  const range = req.headers.range;
+  if (range) {
+   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+   if (match) {
+    const [, first, last] = match;
+    start = first ? Number(first) : last ? Math.max(0, info.size - Number(last)) : info.size;
+    if (first && last) end = Math.min(end, Number(last));
+   }
+   if (!match || start > end || start >= info.size) {
+    res.writeHead(416, {'Content-Range': `bytes */${info.size}`});
+    res.end();
+    return;
+   }
+   headers['Content-Range'] = `bytes ${start}-${end}/${info.size}`;
+  }
+  headers['Content-Length'] = end - start + 1;
+  res.writeHead(range ? 206 : 200, headers);
+  if (req.method === 'HEAD' || info.size === 0) res.end();
+  else createReadStream(file, {start, end}).on('error', () => res.destroy()).pipe(res);
  } catch {res.writeHead(404); res.end('Not found');}
 });
 let port = 5173;
