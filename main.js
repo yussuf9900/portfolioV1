@@ -1,10 +1,10 @@
 const skills = [
-  ['&lt;/&gt;', 'Frontend', 'HTML · CSS · JavaScript<br>React · Angular'],
-  ['{ }', 'Backend', 'Node.js · Express · Laravel · Django<br>API REST / GraphQL'],
-  ['▯', 'Mobile', 'Flutter · React Native<br>App Inventor'],
-  ['⌘', 'Bases de données', 'MySQL · PostgreSQL<br>MongoDB'],
-  ['↗', 'Outils créatifs & dev', 'Git · GitHub · GitLab<br>Figma · Canva'],
-  ['◇', 'Cybersécurité & réseau', 'Forensique · Sécurité réseau<br>Vulnérabilités · Administration réseau']
+  ['⚙', 'DevSecOps & CI/CD', 'Git · GitHub · GitLab · Azure DevOps<br>Automatisation · Pipelines · Qualité'],
+  ['◇', 'Cybersécurité & Forensique', 'Analyse de vulnérabilités · Sécurité réseau<br>FTK Imager · Volatility · Autopsy'],
+  ['⌘', 'Réseaux & Systèmes', 'CCNA · Administration réseau<br>Network Defense · Endpoint Security'],
+  ['&lt;/&gt;', 'Frontend & Interfaces', 'HTML · CSS · JavaScript<br>React · Angular'],
+  ['{ }', 'Backend & API', 'Node.js · Express · Laravel · Django<br>API REST / GraphQL · Authentification'],
+  ['▯', 'Mobile & Bases de données', 'Flutter · React Native · App Inventor<br>MySQL · PostgreSQL · MongoDB']
 ];
 
 document.querySelector('#skills-grid').innerHTML = skills
@@ -461,7 +461,7 @@ function update() {
   document.querySelector('#progress').style.width = `${p * 100}%`;
   document.querySelector('#percent').textContent = String(Math.round(p * 100)).padStart(2, '0') + '%';
   document.querySelector('#chapter').textContent =
-    p < 0.24 ? '01 / LE CODE' : p < 0.47 ? '02 / LES INTERFACES' : p < 0.7 ? '03 / LA SÉCURITÉ' : '04 / LES POSSIBLES';
+    p < 0.24 ? '01 / LE CODE' : p < 0.47 ? '02 / LA SÉCURITÉ' : p < 0.7 ? '03 / L’AUTOMATISATION' : '04 / LA RÉSILIENCE';
 
   const maxScroll = document.documentElement.scrollHeight - innerHeight;
   const pageProgress = maxScroll > 0 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
