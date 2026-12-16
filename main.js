@@ -121,9 +121,9 @@ function openProjectDialog(index) {
   projectMeta.innerHTML = project.highlights.map(item => `<span>${item}</span>`).join('');
   projectActions.innerHTML =
     project.url !== '#'
-      ? `<a class="button primary" href="${project.url}" target="_blank" rel="noopener noreferrer">Visiter le projet en ligne <span>↗</span></a>
-         <button type="button" class="button secondary" id="project-dialog-close-btn">Fermer</button>`
-      : `<button type="button" class="button primary" id="project-dialog-close-btn">Fermer l’aperçu</button>`;
+      ? `<a class="button primary-light" href="${project.url}" target="_blank" rel="noopener noreferrer">Visiter le projet en ligne <span>↗</span></a>
+         <button type="button" class="button secondary-light" id="project-dialog-close-btn">Fermer</button>`
+      : `<button type="button" class="button primary-light" id="project-dialog-close-btn">Fermer l’aperçu</button>`;
   projectActions.querySelector('#project-dialog-close-btn')?.addEventListener('click', () => projectDialog.close());
   projectDialog.showModal();
 }

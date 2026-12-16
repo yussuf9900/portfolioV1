@@ -2,7 +2,7 @@ import http from 'node:http';
 import {readFile, stat} from 'node:fs/promises';
 import path from 'node:path';
 const root = path.resolve(process.argv[2] || '.');
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.mp4':'video/mp4','.svg':'image/svg+xml','.pdf':'application/pdf'};
+const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.jpeg':'image/jpeg','.jpg':'image/jpeg','.mp4':'video/mp4','.svg':'image/svg+xml','.pdf':'application/pdf'};
 const server = http.createServer(async(req,res)=>{
  try {
   const url = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
