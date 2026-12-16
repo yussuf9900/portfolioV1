@@ -33,17 +33,17 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="/style.css">
   <script>
-    if (location.hash && location.hash !== '#top') {
-      document.documentElement.classList.add('direct-anchor');
-    }
-    if (
-      (navigator.connection && navigator.connection.saveData) ||
-      (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) ||
-      (window.innerWidth <= 767 && typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
-      (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2)
-    ) {
-      document.documentElement.classList.add('low-power');
-    }
+    (function () {
+      const root = document.documentElement;
+      const hasHash = Boolean(location.hash && location.hash !== '#top');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      if (hasHash) root.classList.add('direct-anchor');
+      if (saveData) root.classList.add('save-data');
+      if (!hasHash && !reduced && !saveData) {
+        root.classList.add('intro-active');
+      }
+    })();
   </script>
   <script type="module" src="/main.js"></script>
 </head>
@@ -101,79 +101,243 @@
   <main id="top">
     <!-- ===================================================================
          1. ACCUEIL — « LE SIGNAL »
-         Trois plans SVG/CSS : pistes fines, faisceaux de fibre, nœuds nets
+         Trois calques indépendants (fond, médian, premier plan),
+         séquence d’ouverture courte et passable, parallaxe curseur & scroll,
+         impulsion cyan dans la fibre du décor (Code → Sécurité → Déploiement).
          =================================================================== -->
-    <section class="hero" aria-labelledby="hero-name">
-      <!-- Plan 1 (fond : pistes fines) & Plan 2 (cadrage : faisceaux de fibre) -->
-      <div class="signal-backdrop" aria-hidden="true">
-        <svg class="signal-backdrop__svg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <!-- Plan 1 : pistes de circuit très fines en périphérie (centre totalement dégagé) -->
-          <g class="plane-circuits" stroke="currentColor" stroke-width="0.9">
-            <!-- Haut gauche -->
-            <path d="M0 112 H152 L192 152 V244"/>
-            <path d="M0 138 H120 L146 164 V212"/>
-            <path d="M74 0 V74 L112 112"/>
-            <circle cx="192" cy="244" r="3"/>
-            <circle cx="146" cy="212" r="2.5"/>
+    <section class="hero" id="hero" aria-labelledby="hero-name">
+      <div class="hero-scene" aria-hidden="true">
+        <!-- CALQUE 1 — FOND : grille discrète et pistes de circuit -->
+        <div class="hero-plane hero-plane--bg" id="hero-plane-bg">
+          <svg class="hero-plane__svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="bg-microgrid" width="56" height="56" patternUnits="userSpaceOnUse">
+                <path d="M56 0H0V56" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.06"/>
+              </pattern>
+            </defs>
+            <rect width="1440" height="900" fill="url(#bg-microgrid)"/>
+            <g stroke="currentColor" stroke-width="1" stroke-opacity="0.14">
+              <!-- Pistes haut gauche -->
+              <path d="M-20 118 H186 L232 164 V276"/>
+              <path d="M-20 148 H144 L178 182 V236"/>
+              <path d="M84 -10 V76 L126 118"/>
+              <circle cx="232" cy="276" r="3.5" fill="#F3F1EA"/>
+              <circle cx="178" cy="236" r="2.8" fill="#F3F1EA"/>
 
-            <!-- Haut droite -->
-            <path d="M1440 124 H1238 L1196 166 V236"/>
-            <path d="M1352 0 V86 L1314 124"/>
-            <path d="M1440 176 H1292 L1264 204"/>
-            <circle cx="1196" cy="236" r="3"/>
-            <circle cx="1264" cy="204" r="2.5"/>
+              <!-- Pistes haut droite -->
+              <path d="M1460 112 H1214 L1164 162 V252"/>
+              <path d="M1344 -10 V72 L1304 112"/>
+              <path d="M1460 166 H1282 L1246 202 V274"/>
+              <circle cx="1164" cy="252" r="3.5" fill="#F3F1EA"/>
+              <circle cx="1246" cy="274" r="2.8" fill="#F3F1EA"/>
 
-            <!-- Bas gauche -->
-            <path d="M0 742 H194 L236 700 H314"/>
-            <path d="M0 778 H152 L182 748"/>
-            <path d="M108 860 V796 L152 752"/>
-            <circle cx="314" cy="700" r="3"/>
+              <!-- Pistes bas gauche -->
+              <path d="M-20 744 H176 L218 702 H336"/>
+              <path d="M-20 784 H136 L168 752"/>
+              <path d="M112 910 V818 L156 774"/>
+              <circle cx="336" cy="702" r="3.5" fill="#F3F1EA"/>
 
-            <!-- Bas droite -->
-            <path d="M1440 732 H1184 L1144 772 V860"/>
-            <path d="M1440 764 H1252 L1214 802 H1144"/>
-            <circle cx="1184" cy="732" r="3"/>
-          </g>
+              <!-- Pistes bas droite -->
+              <path d="M1460 760 H1172 L1132 800 V910"/>
+              <path d="M1460 798 H1244 L1208 834 H1132"/>
+              <circle cx="1172" cy="760" r="3.5" fill="#F3F1EA"/>
+            </g>
+          </svg>
+        </div>
 
-          <!-- Plan 2 : faisceaux de fibre optique qui cadrent l'écran -->
-          <g class="plane-fibers" stroke="currentColor" fill="none">
-            <!-- Faisceau supérieur gauche -->
-            <path d="M-40 248 C96 236, 152 150, 224 44 C244 14, 272 -8, 304 -20" stroke-width="1.25" opacity="0.24"/>
-            <path d="M-40 264 C104 252, 166 164, 240 54 C260 24, 288 2, 322 -14" stroke-width="0.95" opacity="0.16"/>
-            <path d="M-40 280 C112 268, 180 178, 256 64 C276 34, 306 12, 342 -6" stroke-width="0.8" opacity="0.11"/>
+        <!-- CALQUE 2 — PLAN MÉDIAN : réseau de fibres encadrant le titre et piste d’entrée -->
+        <div class="hero-plane hero-plane--mid" id="hero-plane-mid">
+          <svg class="hero-plane__svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="intro-glow" x="-15%" y="-40%" width="130%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
 
-            <!-- Faisceau bord droit et cadre inférieur -->
-            <path d="M1480 286 C1356 320, 1310 434, 1290 562 C1268 702, 1188 796, 1020 828 C896 852, 752 848, 620 864" stroke-width="1.35" opacity="0.24"/>
-            <path d="M1480 306 C1368 340, 1326 452, 1306 576 C1284 714, 1206 808, 1044 840 C928 862, 796 858, 672 872" stroke-width="1" opacity="0.16"/>
-            <path d="M1480 326 C1382 360, 1342 468, 1322 590 C1300 726, 1226 820, 1068 852" stroke-width="0.8" opacity="0.11"/>
+            <!-- Faisceau supérieur gauche encadrant YS -->
+            <g stroke="currentColor" fill="none">
+              <path d="M-60 300 C110 286, 188 188, 274 72 C308 26, 356 -6, 420 -24" stroke-width="1.5" opacity="0.26"/>
+              <path d="M-60 322 C122 308, 206 206, 294 86 C328 40, 378 8, 444 -14" stroke-width="1.1" opacity="0.18"/>
+              <path d="M-60 344 C134 330, 222 224, 314 100 C348 54, 400 22, 468 -4" stroke-width="0.85" opacity="0.12"/>
+            </g>
 
-            <!-- Faisceau léger bas gauche pour équilibrer le cadre -->
-            <path d="M-40 618 C48 648, 92 722, 138 872" stroke-width="1.05" opacity="0.16"/>
-            <path d="M-40 640 C38 668, 78 738, 118 872" stroke-width="0.8" opacity="0.10"/>
-          </g>
-        </svg>
+            <!-- Faisceau supérieur droit et arche latérale -->
+            <g stroke="currentColor" fill="none">
+              <path d="M1500 228 C1346 214, 1244 156, 1146 66 C1106 30, 1068 -2, 1018 -24" stroke-width="1.5" opacity="0.24"/>
+              <path d="M1500 250 C1356 238, 1258 178, 1164 86 C1122 46, 1082 14, 1036 -10" stroke-width="1.05" opacity="0.16"/>
+              <path d="M1500 340 C1382 372, 1344 484, 1326 608 C1308 730, 1236 812, 1076 854 C968 882, 836 882, 704 904" stroke-width="1.35" opacity="0.22"/>
+              <path d="M1500 364 C1396 396, 1362 504, 1344 626 C1326 744, 1256 828, 1104 868" stroke-width="0.95" opacity="0.14"/>
+            </g>
+
+            <!-- Repère d’horizon traversant toute la largeur sous le monogramme -->
+            <path
+              class="intro-track-base"
+              d="M-40 318 H232 L262 288 H1178 L1208 318 H1480"
+              stroke="currentColor"
+              stroke-width="1.15"
+              stroke-opacity="0.18"
+            />
+            <!-- Trait de lumière d’ouverture qui trace la piste et révèle YS -->
+            <path
+              class="intro-light-beam"
+              id="intro-light-beam"
+              d="M-40 318 H232 L262 288 H1178 L1208 318 H1480"
+              stroke="#00C4E8"
+              stroke-width="3.6"
+              stroke-linecap="round"
+              pathLength="100"
+              filter="url(#intro-glow)"
+            />
+
+            <!-- Connecteurs intermédiaires fins -->
+            <g stroke="currentColor" stroke-width="1.1" opacity="0.32">
+              <circle cx="262" cy="288" r="4" fill="#F3F1EA"/>
+              <circle cx="1178" cy="288" r="4" fill="#F3F1EA"/>
+              <rect x="74" y="294" width="12" height="12" fill="#F3F1EA" transform="rotate(45 80 300)"/>
+              <rect x="1348" y="216" width="12" height="12" fill="#F3F1EA" transform="rotate(45 1354 222)"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- GRAND MONOGRAMME YS (ne suit pas le pointeur ; se réduit doucement au scroll) -->
+        <div class="hero__monogram-wrap" id="hero-monogram-wrap">
+          <div class="hero__monogram" id="hero-monogram">YS</div>
+        </div>
+
+        <!-- CALQUE 3 — PREMIER PLAN : faisceaux proches, connecteurs et fibre signature -->
+        <div class="hero-plane hero-plane--fg" id="hero-plane-fg">
+          <svg class="hero-plane__svg hero-plane__svg--desktop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="sig-cyan-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Faisceau proche bord gauche + connecteur géométrique -->
+            <g stroke="currentColor" fill="none">
+              <path d="M-70 502 C18 524, 58 608, 76 720 C88 796, 118 860, 174 920" stroke-width="2" opacity="0.28"/>
+              <path d="M-70 526 C6 546, 42 624, 58 732 C70 806, 98 868, 150 924" stroke-width="1.25" opacity="0.17"/>
+              <g transform="translate(56 648)" opacity="0.5">
+                <rect x="-8" y="-14" width="16" height="28" rx="2" fill="#F3F1EA" stroke="currentColor" stroke-width="1.6"/>
+                <line x1="-3" y1="-6" x2="3" y2="-6" stroke="currentColor" stroke-width="1.4"/>
+                <line x1="-3" y1="0" x2="3" y2="0" stroke="#00C4E8" stroke-width="1.6"/>
+                <line x1="-3" y1="6" x2="3" y2="6" stroke="currentColor" stroke-width="1.4"/>
+              </g>
+            </g>
+
+            <!-- Faisceau proche haut droite + connecteur optique -->
+            <g stroke="currentColor" fill="none">
+              <path d="M1510 128 C1424 146, 1378 194, 1344 274 C1320 330, 1334 388, 1388 424 L1510 462" stroke-width="2" opacity="0.26"/>
+              <path d="M1510 154 C1438 172, 1396 214, 1364 288 C1344 336, 1356 382, 1404 414" stroke-width="1.2" opacity="0.16"/>
+              <g transform="translate(1352 256)" opacity="0.52">
+                <circle r="10" fill="#F3F1EA" stroke="currentColor" stroke-width="1.6"/>
+                <circle r="3.5" fill="currentColor"/>
+              </g>
+            </g>
+
+            <!-- ===============================================================
+                 FIBRE SIGNATURE HORS PANNEAU : Code → Sécurité → Déploiement
+                 Émerge du bas central sans jamais croiser le texte ni les boutons
+                 =============================================================== -->
+            <g class="sig-fiber-group">
+              <!-- Guide fibre parallèle secondaire (profondeur) -->
+              <path
+                d="M492 910 C590 818, 672 722, 768 684 C862 648, 926 616, 1004 574 C1094 524, 1158 490, 1228 470 H1510"
+                stroke="currentColor"
+                stroke-width="1.05"
+                stroke-opacity="0.14"
+              />
+
+              <!-- Fibre principale graphite -->
+              <path
+                class="sig-fiber-base"
+                d="M468 910 C568 810, 656 710, 760 668 C854 630, 916 602, 995 560 C1084 510, 1148 476, 1220 456 H1510"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-opacity="0.32"
+                stroke-linecap="round"
+              />
+
+              <!-- Tracé cyan statique (mode pause / mouvement réduit) -->
+              <path
+                class="sig-fiber-static"
+                d="M468 910 C568 810, 656 710, 760 668 C854 630, 916 602, 995 560 C1084 510, 1148 476, 1220 456 H1510"
+                stroke="#00C4E8"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+
+              <!-- Impulsion cyan dynamique pilotée par JS (rAF + getTotalLength) -->
+              <path
+                class="sig-fiber-pulse"
+                id="sig-fiber-pulse"
+                d="M468 910 C568 810, 656 710, 760 668 C854 630, 916 602, 995 560 C1084 510, 1148 476, 1220 456 H1510"
+                stroke="#00C4E8"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                filter="url(#sig-cyan-glow)"
+              />
+
+              <!-- Tête lumineuse de l’impulsion -->
+              <circle class="sig-fiber-head" id="sig-fiber-head" cx="468" cy="910" r="4.5" fill="#00C4E8" filter="url(#sig-cyan-glow)"/>
+
+              <!-- Nœud 1 : CODE -->
+              <g class="decor-node" id="decor-node-code" data-node="code" data-x="760" data-y="668" transform="translate(760 668)">
+                <circle class="decor-node__ripple" r="24" stroke="#00C4E8" stroke-width="1.5"/>
+                <circle class="decor-node__ring" r="12" fill="#F3F1EA" stroke="currentColor" stroke-width="2.2"/>
+                <circle class="decor-node__core" r="4.2" fill="currentColor"/>
+                <text class="decor-node__idx" x="0" y="30" text-anchor="middle">01</text>
+                <text class="decor-node__label" x="0" y="45" text-anchor="middle">CODE</text>
+              </g>
+
+              <!-- Nœud 2 : SÉCURITÉ (sur le trajet) -->
+              <g class="decor-node" id="decor-node-security" data-node="security" data-x="995" data-y="560" transform="translate(995 560)">
+                <circle class="decor-node__ripple" r="26" stroke="#00C4E8" stroke-width="1.5"/>
+                <polygon class="decor-node__ring" points="0,-14 14,0 0,14 -14,0" fill="#F3F1EA" stroke="currentColor" stroke-width="2.2"/>
+                <circle class="decor-node__core" r="4.2" fill="currentColor"/>
+                <text class="decor-node__idx" x="0" y="32" text-anchor="middle">02</text>
+                <text class="decor-node__label" x="0" y="47" text-anchor="middle">SÉCURITÉ</text>
+              </g>
+
+              <!-- Nœud 3 : DÉPLOIEMENT -->
+              <g class="decor-node" id="decor-node-deploy" data-node="deploy" data-x="1220" data-y="456" transform="translate(1220 456)">
+                <circle class="decor-node__ripple" r="24" stroke="#00C4E8" stroke-width="1.5"/>
+                <circle class="decor-node__ring" r="12" fill="#F3F1EA" stroke="currentColor" stroke-width="2.2"/>
+                <circle class="decor-node__core" r="4.2" fill="currentColor"/>
+                <text class="decor-node__idx" x="0" y="30" text-anchor="middle">03</text>
+                <text class="decor-node__label" x="0" y="45" text-anchor="middle">DÉPLOIEMENT</text>
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
 
-      <!-- Grand monogramme architectural YS -->
-      <div class="hero__monogram" aria-hidden="true">YS</div>
-
-      <div class="hero__shell">
-        <div class="hero__editorial">
-          <p class="hero__eyebrow">
+      <!-- Contenu éditorial (ne suit PAS la souris ; entrée en léger décalage) -->
+      <div class="hero__shell" id="hero-shell">
+        <div class="hero__editorial" id="hero-editorial">
+          <p class="hero__eyebrow hero-stagger hero-stagger--1">
             <span class="signal-dot" aria-hidden="true"></span>
             <span>Dakar, Sénégal · Web, mobile, sécurité &amp; déploiement</span>
           </p>
 
           <h1 class="hero__name" id="hero-name">
-            Youssou Sall
-            <span class="hero__role">Développeur web &amp; mobile</span>
+            <span class="hero__name-main hero-stagger hero-stagger--2">Youssou Sall</span>
+            <span class="hero__role hero-stagger hero-stagger--3">Développeur web &amp; mobile</span>
           </h1>
 
-          <p class="hero__lead">
+          <p class="hero__lead hero-stagger hero-stagger--4">
             Je conçois des applications web et mobiles, avec un intérêt pour la sécurité et le déploiement.
           </p>
 
-          <div class="hero__actions">
+          <div class="hero__actions hero-stagger hero-stagger--5">
             <a class="btn btn--primary" href="#erga">Voir mes projets <span aria-hidden="true">↓</span></a>
             <a class="btn btn--secondary" id="hero-cv" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">
               Télécharger mon CV <span aria-hidden="true">↗</span>
@@ -181,111 +345,60 @@
           </div>
         </div>
 
-        <!-- Plan 3 (premier plan) : nœuds nets et impulsion cyan sur un seul câble -->
-        <aside class="signal-stage" aria-label="Parcours technique : Code, Sécurité, Déploiement">
-          <div class="signal-stage__head">
-            <span class="signal-stage__label">Le Signal · Chaîne de livraison</span>
-            <button type="button" class="signal-toggle" id="signal-motion-toggle" aria-pressed="false">
-              Signal : animé
+        <!-- Fibre signature compacte dédiée aux écrans mobiles / tablettes (<= 960px) -->
+        <div class="hero-mobile-fiber" aria-hidden="true">
+          <svg viewBox="0 0 360 92" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="sig-fiber-base" d="M8 38 H352" stroke="currentColor" stroke-width="2" stroke-opacity="0.28"/>
+            <path class="sig-fiber-static" d="M8 38 H352" stroke="#00C4E8" stroke-width="2.2"/>
+            <path class="sig-fiber-pulse" id="sig-mobile-pulse" d="M8 38 H352" stroke="#00C4E8" stroke-width="3.2" stroke-linecap="round"/>
+            <circle class="sig-fiber-head" id="sig-mobile-head" cx="8" cy="38" r="4" fill="#00C4E8"/>
+
+            <g class="decor-node" data-mobile-node="code" data-x="54" data-y="38" transform="translate(54 38)">
+              <circle class="decor-node__ripple" r="18" stroke="#00C4E8" stroke-width="1.3"/>
+              <circle class="decor-node__ring" r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+              <circle class="decor-node__core" r="3.4" fill="currentColor"/>
+              <text class="decor-node__label" x="0" y="28" text-anchor="middle">CODE</text>
+            </g>
+            <g class="decor-node" data-mobile-node="security" data-x="180" data-y="38" transform="translate(180 38)">
+              <circle class="decor-node__ripple" r="20" stroke="#00C4E8" stroke-width="1.3"/>
+              <polygon class="decor-node__ring" points="0,-11 11,0 0,11 -11,0" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+              <circle class="decor-node__core" r="3.4" fill="currentColor"/>
+              <text class="decor-node__label" x="0" y="28" text-anchor="middle">SÉCURITÉ</text>
+            </g>
+            <g class="decor-node" data-mobile-node="deploy" data-x="306" data-y="38" transform="translate(306 38)">
+              <circle class="decor-node__ripple" r="18" stroke="#00C4E8" stroke-width="1.3"/>
+              <circle class="decor-node__ring" r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+              <circle class="decor-node__core" r="3.4" fill="currentColor"/>
+              <text class="decor-node__label" x="0" y="28" text-anchor="middle">DÉPLOIEMENT</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Petite légende discrète + contrôles (passer l’intro / animations en pause) -->
+        <div class="hero-hud" id="hero-hud">
+          <ol class="hero-legend" aria-label="Trajet du signal technique">
+            <li class="hero-legend__item" data-legend="code"><span>01</span> Code</li>
+            <li class="hero-legend__sep" aria-hidden="true">→</li>
+            <li class="hero-legend__item" data-legend="security"><span>02</span> Sécurité</li>
+            <li class="hero-legend__sep" aria-hidden="true">→</li>
+            <li class="hero-legend__item" data-legend="deploy"><span>03</span> Déploiement</li>
+          </ol>
+
+          <div class="hero-hud__controls">
+            <button type="button" class="hero-ctrl" id="motion-toggle" aria-pressed="false">
+              Animations : actives
             </button>
           </div>
-
-          <div class="signal-diagram">
-            <svg class="signal-diagram__svg" viewBox="0 0 360 332" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Impulsion cyan circulant sur un câble unique du nœud Code au nœud Déploiement en passant par Sécurité">
-              <defs>
-                <filter id="cyan-glow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="3.2" result="blur"/>
-                  <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <!-- Repères techniques fins d'arrière-plan -->
-              <path d="M56 20 V312 M304 20 V312" stroke="currentColor" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="2 6"/>
-              <path d="M24 58 H336 M24 166 H336 M24 274 H336" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
-
-              <!-- Câble unique de référence (graphite) -->
-              <path
-                class="signal-cable-base"
-                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-opacity="0.28"
-              />
-
-              <!-- Tracé statique cyan (visible en mode fixe / reduced-motion / mobile éco) -->
-              <path
-                class="signal-cable-static"
-                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
-                stroke="#00C4E8"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                pathLength="100"
-              />
-
-              <!-- Impulsion cyan unique circulant de Code → Sécurité → Déploiement -->
-              <path
-                class="signal-cable-pulse"
-                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
-                stroke="#00C4E8"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                pathLength="100"
-                filter="url(#cyan-glow)"
-              />
-
-              <!-- Nœud 1 : Code -->
-              <g class="signal-node signal-node--code" transform="translate(56 58)">
-                <circle class="signal-node__halo" r="15" stroke="#00C4E8" stroke-width="1.2"/>
-                <circle r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
-                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
-                <text x="18" y="-12" fill="currentColor" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">CODE</text>
-              </g>
-
-              <!-- Nœud 2 : Sécurité (sur le trajet) -->
-              <g class="signal-node signal-node--security" transform="translate(164 166)">
-                <circle class="signal-node__halo" r="17" stroke="#00C4E8" stroke-width="1.2"/>
-                <polygon points="0,-11 10,0 0,11 -10,0" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
-                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
-                <text x="20" y="-12" fill="#00667D" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">SÉCURITÉ</text>
-              </g>
-
-              <!-- Nœud 3 : Déploiement -->
-              <g class="signal-node signal-node--deploy" transform="translate(304 274)">
-                <circle class="signal-node__halo" r="15" stroke="#00C4E8" stroke-width="1.2"/>
-                <circle r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
-                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
-                <text x="10" y="28" text-anchor="end" fill="currentColor" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">DÉPLOIEMENT</text>
-              </g>
-            </svg>
-
-            <!-- Libellés HTML nets, lisibles sans JS et accessibles -->
-            <ol class="signal-nodes-list">
-              <li class="signal-node-caption signal-node-caption--1">
-                <span class="signal-node-caption__idx">01</span>
-                <strong>Code</strong>
-                <small>Web &amp; mobile</small>
-              </li>
-              <li class="signal-node-caption signal-node-caption--2">
-                <span class="signal-node-caption__idx">02</span>
-                <strong>Sécurité</strong>
-                <small>Validation &amp; accès</small>
-              </li>
-              <li class="signal-node-caption signal-node-caption--3">
-                <span class="signal-node-caption__idx">03</span>
-                <strong>Déploiement</strong>
-                <small>Docker &amp; CI/CD</small>
-              </li>
-            </ol>
-          </div>
-        </aside>
+        </div>
       </div>
+
+      <!-- Bouton passer l’intro immédiatement disponible dès l’ouverture -->
+      <button type="button" class="hero-skip" id="skip-intro" hidden>
+        Passer l’intro <span aria-hidden="true">→</span>
+      </button>
+
+      <!-- Voile doux de transition vers la vitrine projets -->
+      <div class="hero__seam" aria-hidden="true"></div>
     </section>
 
     <!-- ===================================================================

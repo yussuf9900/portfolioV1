@@ -465,74 +465,185 @@ summary:focus-visible,
 
 /* =========================================================================
    1. ACCUEIL — « LE SIGNAL »
+   Trois calques indépendants, séquence d’ouverture courte & passable,
+   parallaxe curseur/scroll, impulsion cyan dans la fibre du décor.
    ========================================================================= */
 .hero {
   position: relative;
-  min-height: min(100svh, 920px);
-  padding: calc(var(--header-h) + clamp(36px, 6vh, 72px)) var(--gutter) clamp(44px, 6vh, 72px);
+  min-height: 100svh;
+  padding: calc(var(--header-h) + clamp(14px, 2.2vh, 32px)) var(--gutter) clamp(18px, 2.8vh, 28px);
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: clip;
   border-bottom: 1px solid var(--line);
 }
 
-.signal-backdrop {
+.hero-scene {
   position: absolute;
   inset: 0;
+  overflow: clip;
   pointer-events: none;
   z-index: 0;
-  color: var(--graphite);
 }
 
-.signal-backdrop__svg {
+.hero-plane {
+  position: absolute;
+  inset: -52px;
+  pointer-events: none;
+  color: var(--graphite);
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+.hero-plane--bg {
+  z-index: 1;
+}
+
+.hero-plane--mid {
+  z-index: 2;
+}
+
+.hero-plane--fg {
+  z-index: 4;
+}
+
+.hero-plane__svg {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.plane-circuits {
-  opacity: 0.095;
-}
-
-/* Grand monogramme architectural YS */
-.hero__monogram {
+/* Grand monogramme architectural YS (ne suit pas la souris ; se réduit au scroll) */
+.hero__monogram-wrap {
   position: absolute;
-  top: clamp(76px, 9.5vh, 108px);
-  left: clamp(20px, 4.5vw, 64px);
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: clamp(128px, 19vw, 270px);
-  font-weight: 800;
-  line-height: 0.82;
-  letter-spacing: -0.05em;
-  color: rgba(22, 24, 28, 0.048);
-  -webkit-text-stroke: 1px rgba(22, 24, 28, 0.13);
+  top: clamp(66px, 8.8vh, 102px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
   user-select: none;
+  will-change: transform, opacity;
+  transform-origin: center top;
 }
 
+.hero__monogram {
+  font-family: var(--font-display);
+  font-size: clamp(128px, 20vw, 288px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, rgba(22, 24, 28, 0.9) 0%, rgba(22, 24, 28, 0.72) 62%, rgba(22, 24, 28, 0.28) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(22, 24, 28, 0.14);
+}
+
+/* Piste lumineuse d’intro (visible uniquement pendant la séquence d’ouverture) */
+.intro-light-beam {
+  opacity: 0;
+  stroke-dasharray: 28 110;
+  stroke-dashoffset: 28;
+}
+
+/* Fibre signature dans le décor premier plan */
+.sig-fiber-static {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sig-fiber-pulse {
+  opacity: 0;
+}
+
+.sig-fiber-head {
+  opacity: 0;
+}
+
+.decor-node__ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.55);
+  transition: opacity 0.35s ease, transform 0.55s var(--ease-expo);
+}
+
+.decor-node__ring {
+  transition: stroke 0.26s ease, fill 0.26s ease, stroke-width 0.26s ease;
+}
+
+.decor-node__core {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill 0.24s ease, transform 0.28s var(--ease-expo);
+}
+
+.decor-node__idx {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  fill: var(--muted);
+  transition: fill 0.25s ease;
+}
+
+.decor-node__label {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  fill: var(--graphite);
+  transition: fill 0.25s ease;
+}
+
+/* État allumé brièvement au passage de l’impulsion cyan */
+.decor-node.is-lit .decor-node__ring {
+  stroke: var(--cyan);
+  fill: #E6F8FC;
+  stroke-width: 2.8;
+}
+
+.decor-node.is-lit .decor-node__core {
+  fill: var(--cyan);
+  transform: scale(1.45);
+}
+
+.decor-node.is-lit .decor-node__ripple {
+  opacity: 0.72;
+  transform: scale(1.18);
+}
+
+.decor-node.is-lit .decor-node__idx,
+.decor-node.is-lit .decor-node__label {
+  fill: var(--cyan-ink);
+}
+
+/* Contenu éditorial (immobile au curseur) */
 .hero__shell {
   position: relative;
-  z-index: 2;
+  z-index: 6;
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding-top: clamp(24px, 5vh, 56px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
+  padding-top: clamp(150px, 23vh, 255px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vh, 36px);
 }
 
 .hero__editorial {
-  max-width: 660px;
+  max-width: 580px;
+  will-change: transform, opacity;
 }
 
 .hero__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 22px;
+  margin: 0 0 14px;
   font: 500 11.5px/1.4 var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -549,20 +660,24 @@ summary:focus-visible,
 }
 
 .hero__name {
-  margin: 0 0 22px;
+  margin: 0 0 14px;
   font-family: var(--font-display);
-  font-size: clamp(44px, 6.2vw, 84px);
+  font-size: clamp(40px, 4.9vw, 72px);
   font-weight: 800;
-  line-height: 0.96;
+  line-height: 0.98;
   letter-spacing: -0.035em;
   color: var(--graphite);
 }
 
+.hero__name-main {
+  display: block;
+}
+
 .hero__role {
   display: block;
-  margin-top: 12px;
+  margin-top: 8px;
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.8vw, 36px);
+  font-size: clamp(20px, 2.3vw, 32px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -570,10 +685,10 @@ summary:focus-visible,
 }
 
 .hero__lead {
-  margin: 0 0 34px;
-  max-width: 54ch;
-  font-size: clamp(16.5px, 1.35vw, 19px);
-  line-height: 1.65;
+  margin: 0 0 22px;
+  max-width: 48ch;
+  font-size: clamp(15.5px, 1.2vw, 18px);
+  line-height: 1.6;
   color: var(--graphite-soft);
 }
 
@@ -584,170 +699,206 @@ summary:focus-visible,
   gap: 14px;
 }
 
-/* Plan 3 — Stage premier plan « Le Signal » (Code → Sécurité → Déploiement) */
-.signal-stage {
-  position: relative;
-  padding: 22px 24px 20px;
-  background: rgba(250, 249, 244, 0.82);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(6px);
+/* Fibre signature compacte (affichée sous 960px uniquement) */
+.hero-mobile-fiber {
+  display: none;
+  width: 100%;
+  color: var(--graphite);
 }
 
-.signal-stage__head {
+.hero-mobile-fiber svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Petite barre légende + contrôles en bas de scène */
+.hero-hud {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  will-change: opacity;
 }
 
-.signal-stage__label {
-  font: 500 10.5px var(--font-mono);
-  letter-spacing: 0.12em;
+.hero-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.signal-toggle {
-  min-height: 32px;
-  padding: 4px 10px;
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  font: 500 10.5px var(--font-mono);
-  letter-spacing: 0.06em;
-  color: var(--graphite);
-  transition: border-color 0.2s ease, color 0.2s ease;
+.hero-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  transition: color 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
 }
 
-.signal-toggle:hover {
+.hero-legend__item span {
+  color: var(--cyan-ink);
+  opacity: 0.72;
+}
+
+.hero-legend__item.is-lit {
+  color: var(--cyan-ink);
+  border-color: var(--cyan-border);
+  background: var(--cyan-tint);
+}
+
+.hero-legend__sep {
+  opacity: 0.45;
+}
+
+.hero-hud__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.hero-ctrl {
+  min-height: 34px;
+  padding: 5px 12px;
+  background: rgba(250, 249, 244, 0.78);
+  border: 1px solid var(--line-strong);
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--graphite);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-ctrl:hover {
   border-color: var(--cyan-ink);
   color: var(--cyan-ink);
 }
 
-.signal-diagram {
-  position: relative;
-}
-
-.signal-diagram__svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  color: var(--graphite);
-}
-
-/* Impulsion cyan sur un seul câble */
-.signal-cable-static {
-  opacity: 0;
-}
-
-.signal-cable-pulse {
-  stroke-dasharray: 18 100;
-  stroke-dashoffset: 18;
-  animation: signal-travel 4.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
-}
-
-.signal-node__halo {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.signal-node--code .signal-node__halo {
-  animation: node-ping-1 4.6s ease-out infinite;
-}
-
-.signal-node--security .signal-node__halo {
-  animation: node-ping-2 4.6s ease-out infinite;
-}
-
-.signal-node--deploy .signal-node__halo {
-  animation: node-ping-3 4.6s ease-out infinite;
-}
-
-@keyframes signal-travel {
-  0% {
-    stroke-dashoffset: 18;
-    opacity: 0.2;
-  }
-  8% {
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: -102;
-    opacity: 0.15;
-  }
-}
-
-@keyframes node-ping-1 {
-  0%, 100% { opacity: 0.65; transform: scale(0.95); }
-  14% { opacity: 0; transform: scale(1.45); }
-  15%, 95% { opacity: 0; transform: scale(0.95); }
-}
-
-@keyframes node-ping-2 {
-  0%, 40% { opacity: 0; transform: scale(0.95); }
-  48% { opacity: 0.78; transform: scale(1.05); }
-  62% { opacity: 0; transform: scale(1.48); }
-  63%, 100% { opacity: 0; transform: scale(0.95); }
-}
-
-@keyframes node-ping-3 {
-  0%, 78% { opacity: 0; transform: scale(0.95); }
-  86% { opacity: 0.78; transform: scale(1.05); }
-  98% { opacity: 0; transform: scale(1.45); }
-  100% { opacity: 0; transform: scale(0.95); }
-}
-
-.signal-nodes-list {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 14px 0 0;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.signal-node-caption {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.signal-node-caption__idx {
-  font: 500 10px var(--font-mono);
+.hero-skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 24px;
+  z-index: 12;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--cyan-border);
   color: var(--cyan-ink);
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(22, 24, 28, 0.08);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.signal-node-caption strong {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.hero-skip:hover {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--ivory);
 }
 
-.signal-node-caption small {
-  font: 11px/1.35 var(--font-mono);
-  color: var(--muted);
+.hero__seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  pointer-events: none;
+  z-index: 5;
+  background: linear-gradient(180deg, rgba(243, 241, 234, 0) 0%, var(--ivory) 100%);
 }
 
-/* Brève entrée facultative (uniquement desktop non-réduit et sans ancre directe) */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  html:not(.direct-anchor):not(.low-power) .signal-stage {
-    animation: hero-settle 0.52s var(--ease-expo) both;
-  }
+/* =========================================================================
+   SÉQUENCE D’OUVERTURE (courte ~1.8s, muette, passable, jamais bloquante)
+   Active uniquement quand html.intro-active est posé (hors #erga / reduced)
+   ========================================================================= */
+html.intro-active .hero-plane--bg {
+  animation: plane-enter 0.65s var(--ease-expo) 0.04s both;
 }
 
-@keyframes hero-settle {
+html.intro-active .hero-plane--fg {
+  animation: plane-enter 0.8s var(--ease-expo) 0.35s both;
+}
+
+html.intro-active .intro-light-beam {
+  animation: intro-beam-sweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+}
+
+html.intro-active .hero__monogram {
+  animation: monogram-reveal 0.82s var(--ease-expo) 0.34s both;
+}
+
+html.intro-active .hero-stagger {
+  animation: text-stagger-in 0.58s var(--ease-expo) both;
+}
+
+html.intro-active .hero-stagger--1 { animation-delay: 0.72s; }
+html.intro-active .hero-stagger--2 { animation-delay: 0.84s; }
+html.intro-active .hero-stagger--3 { animation-delay: 0.96s; }
+html.intro-active .hero-stagger--4 { animation-delay: 1.08s; }
+html.intro-active .hero-stagger--5 { animation-delay: 1.20s; }
+
+html.intro-active .hero-hud {
+  animation: plane-enter 0.55s var(--ease-expo) 1.18s both;
+}
+
+@keyframes plane-enter {
   from {
-    transform: translateY(10px);
+    opacity: 0;
   }
   to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-beam-sweep {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 28;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -112;
+  }
+}
+
+@keyframes monogram-reveal {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.045);
+    opacity: 0.35;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes text-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -1900,15 +2051,6 @@ summary:focus-visible,
    RESPONSIVE
    ========================================================================= */
 @media (max-width: 1080px) {
-  .hero__shell {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
-  .signal-stage {
-    max-width: 560px;
-  }
-
   .catalog-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1925,6 +2067,14 @@ summary:focus-visible,
 
   .burger {
     display: inline-flex;
+  }
+
+  .hero-plane__svg--desktop .sig-fiber-group {
+    display: none;
+  }
+
+  .hero-mobile-fiber {
+    display: block;
   }
 
   .section-head,
@@ -1966,30 +2116,33 @@ summary:focus-visible,
   }
 }
 
-/* Rendu fixe sur mobile (<= 767px) : sobre, fluide, sans boucle d’animation */
+/* Mobile (<= 767px) : pas de suivi pointeur, transition au scroll plus légère */
 @media (max-width: 767px) {
   .hero {
-    min-height: auto;
-    padding-top: calc(var(--header-h) + 32px);
-    padding-bottom: 48px;
+    min-height: 92svh;
+    padding-top: calc(var(--header-h) + 20px);
+    padding-bottom: 24px;
+  }
+
+  .hero-plane {
+    inset: -18px;
+  }
+
+  .hero__monogram-wrap {
+    top: calc(var(--header-h) + 18px);
   }
 
   .hero__monogram {
-    top: calc(var(--header-h) + 12px);
-    left: auto;
-    right: 16px;
-    font-size: 96px;
-    opacity: 0.72;
+    font-size: clamp(92px, 28vw, 136px);
   }
 
-  .signal-cable-pulse,
-  .signal-node__halo {
-    animation: none !important;
-    opacity: 0 !important;
+  .intro-track-base {
+    opacity: 0;
   }
 
-  .signal-cable-static {
-    opacity: 0.78 !important;
+  .hero__shell {
+    padding-top: clamp(118px, 18vh, 152px);
+    gap: 24px;
   }
 
   .catalog-grid,
@@ -2010,23 +2163,17 @@ summary:focus-visible,
     text-align: center;
   }
 
-  .signal-stage {
-    padding: 18px 16px 16px;
+  .hero-hud {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .signal-nodes-list {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .signal-node-caption {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 10px;
+  .hero-hud__controls {
+    margin-left: 0;
   }
 }
 
-/* Mode fixe : prefers-reduced-motion, économie de données / faible puissance, ou toggle manuel */
+/* Mode fixe : prefers-reduced-motion, économie de données ou « Animations en pause » */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2040,32 +2187,61 @@ summary:focus-visible,
     transition-duration: 0.01ms !important;
   }
 
-  .signal-cable-pulse,
-  .signal-node__halo {
-    animation: none !important;
+  .hero-plane,
+  .hero__monogram-wrap,
+  .hero__monogram,
+  .hero__editorial,
+  .hero-stagger,
+  .hero-hud {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+
+  .intro-light-beam,
+  .sig-fiber-pulse,
+  .sig-fiber-head {
     opacity: 0 !important;
   }
 
-  .signal-cable-static {
-    opacity: 0.85 !important;
+  .sig-fiber-static {
+    opacity: 0.8 !important;
+  }
+
+  .decor-node__core {
+    fill: var(--cyan) !important;
   }
 }
 
-html.low-power .signal-cable-pulse,
-html.low-power .signal-node__halo,
-body.signal-static .signal-cable-pulse,
-body.signal-static .signal-node__halo {
+body.motion-paused .hero-plane,
+body.motion-paused .hero__monogram-wrap,
+body.motion-paused .hero__monogram,
+body.motion-paused .hero__editorial,
+body.motion-paused .hero-stagger,
+body.motion-paused .hero-hud {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+
+body.motion-paused .intro-light-beam,
+body.motion-paused .sig-fiber-pulse,
+body.motion-paused .sig-fiber-head {
   animation: none !important;
   opacity: 0 !important;
 }
 
-html.low-power .signal-cable-static,
-body.signal-static .signal-cable-static {
-  opacity: 0.85 !important;
+body.motion-paused .sig-fiber-static {
+  opacity: 0.8 !important;
 }
 
-body.signal-static *,
-body.signal-static *::before,
-body.signal-static *::after {
+body.motion-paused .decor-node__core {
+  fill: var(--cyan) !important;
+}
+
+body.motion-paused *,
+body.motion-paused *::before,
+body.motion-paused *::after {
   animation: none !important;
 }
