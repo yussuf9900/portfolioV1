@@ -82,21 +82,24 @@ const projects = [
 document.querySelector('#project-grid').innerHTML = projects
   .map(
     (p, i) => `
-    <button type="button" class="project-card" data-project-index="${i}" aria-label="Ouvrir l’étude de cas : ${p.name}">
-      <div class="project-visual ${p.style}">
-        <span class="project-index">0${i + 1} / ${i === 0 ? 'FEATURED PROJECT' : 'SELECTED WORK'}</span>
-        <span class="project-cta">${p.url !== '#' ? 'LIVE + ÉTUDE DE CAS ↗' : 'ÉTUDE DE CAS ↗'}</span>
+    <article class="work-row">
+      <div class="work-visual ${p.style}" role="button" tabindex="0" data-project-index="${i}" aria-label="Ouvrir l’étude de cas : ${p.name}">
         <div class="mockup" aria-hidden="true">
           <div class="mock-bar"><i></i><i></i><i></i><span>${p.name.toLowerCase()}</span></div>
           ${i === 0 ? p.screen : `<div class="mini-screen">${p.screen}</div>`}
         </div>
-        <span class="project-arrow" aria-hidden="true">↗</span>
       </div>
-      <div class="project-info">
-        <div><h3>${p.name}</h3><p>${p.category}</p></div>
-        <span class="tags">${p.tags}</span>
+      <div class="work-info">
+        <span class="work-info__index">0${i + 1} / ${i === 0 ? 'FEATURED WORK' : 'SELECTED WORK'}</span>
+        <h3 class="work-info__title">${p.name}</h3>
+        <p class="work-info__cat">${p.category}</p>
+        <p class="work-info__desc">${p.detail}</p>
+        <span class="work-info__tags">${p.tags}</span>
+        <button type="button" class="ink-btn ink-btn--sm" data-project-index="${i}">
+          <span>${p.url !== '#' ? 'Voir le projet & étude de cas ↗' : 'Étude de cas ↗'}</span>
+        </button>
       </div>
-    </button>`
+    </article>`
   )
   .join('');
 
@@ -121,17 +124,25 @@ function openProjectDialog(index) {
   projectMeta.innerHTML = project.highlights.map(item => `<span>${item}</span>`).join('');
   projectActions.innerHTML =
     project.url !== '#'
-      ? `<a class="button primary-light" href="${project.url}" target="_blank" rel="noopener noreferrer">Visiter le projet en ligne <span>↗</span></a>
-         <button type="button" class="button secondary-light" id="project-dialog-close-btn">Fermer</button>`
-      : `<button type="button" class="button primary-light" id="project-dialog-close-btn">Fermer l’aperçu</button>`;
+      ? `<a class="ink-btn ink-btn--light" href="${project.url}" target="_blank" rel="noopener noreferrer"><span>Visiter le site live ↗</span></a>
+         <button type="button" class="pill-control" id="project-dialog-close-btn">Fermer</button>`
+      : `<button type="button" class="ink-btn ink-btn--light" id="project-dialog-close-btn"><span>Fermer l’aperçu</span></button>`;
   projectActions.querySelector('#project-dialog-close-btn')?.addEventListener('click', () => projectDialog.close());
   projectDialog.showModal();
 }
 
-document.querySelector('#project-grid').addEventListener('click', event => {
-  const card = event.target.closest('[data-project-index]');
-  if (!card) return;
-  openProjectDialog(Number(card.dataset.projectIndex));
+const projectGrid = document.querySelector('#project-grid');
+projectGrid.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-project-index]');
+  if (!trigger) return;
+  openProjectDialog(Number(trigger.dataset.projectIndex));
+});
+projectGrid.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const trigger = event.target.closest('.work-visual[data-project-index]');
+  if (!trigger) return;
+  event.preventDefault();
+  openProjectDialog(Number(trigger.dataset.projectIndex));
 });
 
 projectDialog?.addEventListener('close', () => {
@@ -276,7 +287,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (event.target.closest('#sound')) return;
   startSound();
-  if (audioContext?.state === 'running') playTone(event.target.closest('.project-card') ? 440 : 660, 0.14, 0.08);
+  if (audioContext?.state === 'running') playTone(event.target.closest('.work-row') ? 440 : 660, 0.14, 0.08);
   else if (soundEnabled && audioContext) audioContext.resume().then(() => playTone(660, 0.14, 0.08)).catch(() => {});
 });
 document.addEventListener('pointerover', event => {
@@ -304,21 +315,27 @@ document.querySelectorAll('dialog').forEach(dialog => {
   });
 });
 
-// Mobile menu
-const menu = document.querySelector('.menu-toggle');
-const nav = document.querySelector('nav');
-menu.addEventListener('click', () => {
-  const open = nav.classList.toggle('open');
-  menu.setAttribute('aria-expanded', String(open));
-  menu.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+// Fullscreen Sumi-Ink Overlay Menu (D.A.D. Burger)
+const burger = document.querySelector('.burger');
+const menu = document.querySelector('#menu');
+function setMenuOpen(open) {
+  burger.setAttribute('aria-expanded', String(open));
+  burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  if (open) {
+    menu.hidden = false;
+    requestAnimationFrame(() => menu.classList.add('is-open'));
+  } else {
+    menu.classList.remove('is-open');
+    setTimeout(() => {
+      if (!menu.classList.contains('is-open')) menu.hidden = true;
+    }, 350);
+  }
+}
+burger.addEventListener('click', () => setMenuOpen(burger.getAttribute('aria-expanded') !== 'true'));
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') setMenuOpen(false);
 });
-nav.querySelectorAll('a').forEach(a =>
-  a.addEventListener('click', () => {
-    nav.classList.remove('open');
-    menu.setAttribute('aria-expanded', 'false');
-    menu.setAttribute('aria-label', 'Ouvrir le menu');
-  })
-);
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
@@ -335,7 +352,7 @@ const observer = new IntersectionObserver(
 );
 
 document
-  .querySelectorAll('.skill,.project-card,.about-grid,.timeline article,.section-heading,.credential-card,.cv-panel')
+  .querySelectorAll('.skill,.work-row,.profile__grid,.timeline article,.credential-card,.cv-panel,.immersion')
   .forEach(el => {
     el.classList.add('reveal');
     if (el.matches('.skill,.credential-card')) {
@@ -346,7 +363,7 @@ document
 
 setTimeout(() => document.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible')), 900);
 
-const navLinks = [...document.querySelectorAll('.header nav a[href^="#"]')];
+const navLinks = [...document.querySelectorAll('.site-header__nav a[href^="#"]')];
 const sectionObserver = new IntersectionObserver(
   entries => {
     entries.forEach(entry => {
@@ -359,7 +376,7 @@ const sectionObserver = new IntersectionObserver(
 );
 document.querySelectorAll('main section[id]').forEach(sec => sectionObserver.observe(sec));
 
-// Scroll-driven canvas sequence & global progress bar
+// Scroll-driven canvas sequence, hero parallax & progress bar
 const canvas = document.querySelector('#sequence');
 const ctx = canvas.getContext('2d', { alpha: false });
 const mobile = matchMedia('(max-width:650px)').matches || navigator.connection?.saveData;
@@ -376,6 +393,7 @@ let paused = reduced.matches,
 const cache = new Map();
 const pending = new Set();
 const track = document.querySelector('.hero-track');
+const portraitStage = document.querySelector('.hero__stage');
 
 function draw(img) {
   const w = canvas.width;
@@ -449,6 +467,12 @@ function update() {
   const pageProgress = maxScroll > 0 ? Math.max(0, Math.min(1, scrollY / maxScroll)) : 0;
   document.documentElement.style.setProperty('--scroll-progress', pageProgress.toFixed(4));
 
+  if (!paused && portraitStage) {
+    const heroShift = Math.min(1, scrollY / 900);
+    portraitStage.style.setProperty('--portrait-y', `${(heroShift * -24).toFixed(1)}px`);
+    portraitStage.style.setProperty('--blob-y', `${(heroShift * 38).toFixed(1)}px`);
+  }
+
   if (ambientFilter && audioContext) ambientFilter.frequency.setTargetAtTime(1400 + p * 1000, audioContext.currentTime, 0.12);
   if (!paused) requestFrame(Math.round(p * (total - 1)));
 }
@@ -494,7 +518,7 @@ setMotion();
 
 // 3D Tilt + Magnetic CTAs (fine pointer only)
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-document.querySelectorAll('.project-visual,.credential-card,.portrait-card').forEach(card => {
+document.querySelectorAll('.work-visual').forEach(card => {
   let frame;
   card.addEventListener('pointermove', event => {
     if (paused || !finePointer.matches) return;
@@ -504,11 +528,8 @@ document.querySelectorAll('.project-visual,.credential-card,.portrait-card').for
       const rect = card.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
-      const depth = card.matches('.portrait-card') ? 18 : 5;
-      card.style.setProperty('--tilt-x', `${(0.5 - y) * depth}deg`);
-      card.style.setProperty('--tilt-y', `${(x - 0.5) * depth}deg`);
-      card.style.setProperty('--light-x', `${x * 100}%`);
-      card.style.setProperty('--light-y', `${y * 100}%`);
+      card.style.setProperty('--tilt-x', `${(0.5 - y) * 5}deg`);
+      card.style.setProperty('--tilt-y', `${(x - 0.5) * 5}deg`);
     });
   });
   card.addEventListener('pointerleave', () => {
@@ -518,12 +539,12 @@ document.querySelectorAll('.project-visual,.credential-card,.portrait-card').for
   });
 });
 
-document.querySelectorAll('.button, .contact h2 > a').forEach(el => {
+document.querySelectorAll('.ink-btn').forEach(el => {
   el.addEventListener('pointermove', event => {
     if (paused || !finePointer.matches) return;
     const rect = el.getBoundingClientRect();
-    const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 10;
-    const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
+    const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 8;
+    const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
     el.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
     el.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
   });
