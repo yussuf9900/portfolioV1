@@ -145,7 +145,7 @@ function renderCardActions(project) {
   return buttons.join('');
 }
 
-function renderCatalogCard(project, { animate = false, index = 0 } = {}) {
+function renderCatalogCard(project, { animate = false, scrollWait = false, index = 0 } = {}) {
   const badges = [`<span class="badge badge--context">${escapeHtml(project.context)}</span>`];
 
   if (project.accessNote) {
@@ -164,11 +164,13 @@ function renderCatalogCard(project, { animate = false, index = 0 } = {}) {
     ...(project.tools || []).slice(0, 2).map(tool => `<li class="tag">${escapeHtml(tool)}</li>`)
   ];
 
-  const enterClass = animate ? ' project-card--enter' : '';
+  const classes = ['project-card'];
+  if (animate) classes.push('project-card--enter');
+  else if (scrollWait) classes.push('project-card--scroll-wait');
   const enterStyle = animate ? ` style="--enter-i:${index}"` : '';
 
   return `
-    <article class="project-card${enterClass}"${enterStyle} data-project-id="${escapeHtml(project.id)}">
+    <article class="${classes.join(' ')}"${enterStyle} data-project-id="${escapeHtml(project.id)}">
       ${renderCardVisual(project)}
       <div class="project-card__body">
         <div class="card-meta-top">${badges.join('')}</div>
@@ -225,6 +227,8 @@ function renderPagination(total, totalPages, startIdx, endIdx) {
   paginationNav.innerHTML = controls.join('');
 }
 
+let catalogFirstScrollDone = false;
+
 function renderCatalog({ animateCards = false } = {}) {
   renderFilterPills(langContainer, languageOptions, state.language, 'language');
   renderFilterPills(fwContainer, frameworkOptions, state.framework, 'framework');
@@ -267,14 +271,25 @@ function renderCatalog({ animateCards = false } = {}) {
   const endIdx = Math.min(startIdx + PAGE_SIZE, filtered.length);
   const visibleItems = filtered.slice(startIdx, endIdx);
 
-  const shouldAnimate = animateCards && !isMotionPaused();
+  if (animateCards) {
+    catalogFirstScrollDone = true;
+    disconnectCatalogRowObserver();
+  }
+
+  const paused = isMotionPaused();
+  const shouldAnimate = animateCards && !paused;
+  const useScrollWait = !animateCards && !catalogFirstScrollDone && !paused;
+
   if (catalogEmpty) catalogEmpty.hidden = true;
   if (catalogGrid) {
     catalogGrid.innerHTML = visibleItems
-      .map((project, index) => renderCatalogCard(project, { animate: shouldAnimate, index }))
+      .map((project, index) => renderCatalogCard(project, { animate: shouldAnimate, scrollWait: useScrollWait, index }))
       .join('');
   }
   renderPagination(filtered.length, totalPages, startIdx, endIdx);
+  if (useScrollWait) {
+    setupCatalogRowReveal();
+  }
   scheduleSiteFiberRebuild();
 }
 
@@ -935,21 +950,147 @@ const siteFiber = {
   terminalEl: null,
   nodes: [],
   branches: [],
+  rowNodes: new Map(),
+  secondaryTracks: [],
+  activeSecId: null,
+  activeSecStart: 0,
+  vitrineRange: null,
   rebuildTimer: 0,
   lastWidth: 0,
   lastHeight: 0
 };
 
 // =========================================================================
-// RÉVÉLATIONS PAR COUCHES ONE-SHOT (Projets, Profil, Contact)
-// Ne se joue qu’une fois par section ; jamais masqué sur ancre / reduced-motion / sans JS
+// RÉVÉLATIONS PAR COUCHES ONE-SHOT (Projets, Vitrine par rangée, Catalogue par rangée, Profil, Contact)
+// Ne se joue qu’une fois ; jamais masqué sur ancre / reduced-motion / sans JS
 // =========================================================================
 const SCENE_ELEMENTS = {
   projets: document.querySelector('#erga'),
   profil: document.querySelector('#profil'),
   contact: document.querySelector('#contact')
 };
+const vitrineCards = [...document.querySelectorAll('#vitrine-list .showcase-card')];
 const revealedScenes = new Set();
+const revealedVitrineRows = new Set();
+const revealedCatalogRows = new Set();
+let catalogRowObserver = null;
+let catalogRowGroups = [];
+
+function disconnectCatalogRowObserver() {
+  if (catalogRowObserver) {
+    catalogRowObserver.disconnect();
+    catalogRowObserver = null;
+  }
+  catalogRowGroups = [];
+}
+
+function revealVitrineRow(cardEl, { immediate = false } = {}) {
+  if (!cardEl) return;
+  const id = cardEl.dataset.projectId;
+  if (!id || revealedVitrineRows.has(id)) return;
+  revealedVitrineRows.add(id);
+  if (immediate || isMotionPaused()) {
+    cardEl.classList.add('is-row-revealed-instant');
+  }
+  cardEl.classList.add('is-row-revealed');
+  cardEl.dataset.rowRevealed = 'true';
+  siteFiber.rowNodes.get(id)?.classList.add('is-lit');
+}
+
+function revealCatalogRow(rowIdx, { immediate = false } = {}) {
+  const rowCards = catalogRowGroups[rowIdx];
+  if (!rowCards || revealedCatalogRows.has(rowIdx)) return;
+  revealedCatalogRows.add(rowIdx);
+  for (const card of rowCards) {
+    if (immediate || isMotionPaused()) {
+      card.classList.add('is-cat-revealed-instant');
+    }
+    card.classList.add('is-cat-revealed');
+    card.dataset.catRevealed = 'true';
+  }
+}
+
+function setupCatalogRowReveal() {
+  disconnectCatalogRowObserver();
+  revealedCatalogRows.clear();
+  if (!catalogGrid || catalogFirstScrollDone || isMotionPaused()) return;
+
+  const cards = [...catalogGrid.querySelectorAll('.project-card--scroll-wait')];
+  if (!cards.length) return;
+
+  // Regroupement dynamique par rangée visuelle réelle (3 col desktop, 2 col tablette, 1 col mobile)
+  const buckets = [];
+  for (const card of cards) {
+    const top = Math.round(card.getBoundingClientRect().top);
+    let bucket = buckets.find(b => Math.abs(b.top - top) < 28);
+    if (!bucket) {
+      bucket = { top, cards: [] };
+      buckets.push(bucket);
+    }
+    bucket.cards.push(card);
+  }
+  buckets.sort((a, b) => a.top - b.top);
+  catalogRowGroups = buckets.map(b => b.cards);
+
+  catalogRowGroups.forEach((rowCards, rowIdx) => {
+    rowCards.forEach((card, colIdx) => {
+      card.style.setProperty('--row-col', String(colIdx));
+      card.dataset.catRow = String(rowIdx);
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    catalogRowObserver = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const rIdx = Number(entry.target.dataset.catRow);
+          if (Number.isFinite(rIdx)) revealCatalogRow(rIdx);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
+    );
+    catalogRowGroups.forEach(rowCards => {
+      if (rowCards[0]) catalogRowObserver.observe(rowCards[0]);
+    });
+  }
+
+  checkCatalogRowReveals({ immediate: Boolean(location.hash && location.hash !== '#top') });
+}
+
+function checkCatalogRowReveals({ immediate = false } = {}) {
+  if (!catalogRowGroups.length) return;
+  if (isMotionPaused()) {
+    catalogRowGroups.forEach((_, idx) => revealCatalogRow(idx, { immediate: true }));
+    return;
+  }
+  const vh = window.innerHeight || 800;
+  catalogRowGroups.forEach((rowCards, rowIdx) => {
+    if (revealedCatalogRows.has(rowIdx) || !rowCards[0]) return;
+    const rect = rowCards[0].getBoundingClientRect();
+    if (rect.top <= vh * 0.9) {
+      const passedAbove = rect.bottom < vh * 0.1;
+      revealCatalogRow(rowIdx, { immediate: immediate || passedAbove });
+    }
+  });
+}
+
+function checkVitrineRowReveals({ immediate = false } = {}) {
+  if (isMotionPaused()) {
+    for (const card of vitrineCards) revealVitrineRow(card, { immediate: true });
+    return;
+  }
+  const vh = window.innerHeight || 800;
+  for (const card of vitrineCards) {
+    const id = card.dataset.projectId;
+    if (!id || revealedVitrineRows.has(id)) continue;
+    const rect = card.getBoundingClientRect();
+    if (rect.top <= vh * 0.78) {
+      const passedAbove = rect.bottom < vh * 0.1;
+      revealVitrineRow(card, { immediate: immediate || passedAbove });
+    }
+  }
+}
 
 function revealScene(sceneId, { immediate = false } = {}) {
   const el = SCENE_ELEMENTS[sceneId];
@@ -967,6 +1108,14 @@ function revealAllScenesImmediate() {
   for (const id of Object.keys(SCENE_ELEMENTS)) {
     revealScene(id, { immediate: true });
   }
+  for (const card of vitrineCards) {
+    revealVitrineRow(card, { immediate: true });
+  }
+  catalogRowGroups.forEach((_, idx) => revealCatalogRow(idx, { immediate: true }));
+  document.querySelectorAll('.project-card--scroll-wait').forEach(card => {
+    card.classList.add('is-cat-revealed-instant', 'is-cat-revealed');
+    card.dataset.catRevealed = 'true';
+  });
 }
 
 function resolveHashScene(hashStr) {
@@ -999,6 +1148,9 @@ function checkSceneReveals({ immediate = false } = {}) {
       revealScene(id, { immediate: immediate || passedAbove });
     }
   }
+
+  checkVitrineRowReveals({ immediate });
+  checkCatalogRowReveals({ immediate });
 }
 
 if ('IntersectionObserver' in window) {
@@ -1015,6 +1167,20 @@ if ('IntersectionObserver' in window) {
   for (const el of Object.values(SCENE_ELEMENTS)) {
     if (el) sceneObserver.observe(el);
   }
+
+  // Observateur indépendant pour chaque rangée de la vitrine (BokkPlay, Factura, e-Sénégal, Leeral)
+  const vitrineRowObserver = new IntersectionObserver(
+    entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        revealVitrineRow(entry.target);
+      }
+    },
+    { rootMargin: '0px 0px -18% 0px', threshold: 0.14 }
+  );
+  for (const card of vitrineCards) {
+    vitrineRowObserver.observe(card);
+  }
 }
 
 window.addEventListener('hashchange', () => {
@@ -1022,7 +1188,11 @@ window.addEventListener('hashchange', () => {
   if (hashScene) {
     revealScene(hashScene, { immediate: true });
   }
-  updateSiteFiberScroll(true);
+  window.requestAnimationFrame(() => {
+    checkVitrineRowReveals({ immediate: true });
+    checkCatalogRowReveals({ immediate: true });
+    updateSiteFiberScroll(true);
+  });
 });
 
 function createSvgEl(tag, attrs = {}) {
@@ -1293,25 +1463,28 @@ function buildSiteFiber() {
   defs.append(baseGrad, guideGrad);
   siteFiberSvg.append(defs);
 
-  // Calques ordonnés : guide & bases dérivations → base principale → glows → traits cyan → nœuds → spark
+  // Calques ordonnés : guide & bases dérivations → pistes secondaires vitrine → base principale → glows → traits cyan → nœuds → spark
   const branchBaseLayer = createSvgEl('g', { class: 'sf-branches-base' });
+  const secBaseLayer = createSvgEl('g', { class: 'sf-secondary-base' });
   const branchGlowLayer = createSvgEl('g', { class: 'sf-branches-glow' });
+  const secGlowLayer = createSvgEl('g', { class: 'sf-secondary-glow' });
   const branchLitLayer = createSvgEl('g', { class: 'sf-branches-lit' });
+  const secPulseLayer = createSvgEl('g', { class: 'sf-secondary-pulse' });
   const branchPadsLayer = createSvgEl('g', { class: 'sf-branches-pads' });
 
-  siteFiberSvg.append(branchBaseLayer);
+  siteFiberSvg.append(branchBaseLayer, secBaseLayer);
   if (isDesktop && fullGuideD) {
     siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__guide', d: fullGuideD }));
   }
   siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__base', d: fullD }));
-  siteFiberSvg.append(branchGlowLayer);
+  siteFiberSvg.append(branchGlowLayer, secGlowLayer);
 
   const glowPath = isDesktop
     ? createSvgEl('path', { class: 'site-fiber__glow', id: 'site-fiber-glow', d: fullD })
     : null;
   if (glowPath) siteFiberSvg.append(glowPath);
 
-  siteFiberSvg.append(branchLitLayer);
+  siteFiberSvg.append(branchLitLayer, secPulseLayer);
 
   const progressPath = createSvgEl('path', {
     class: 'site-fiber__progress',
@@ -1383,6 +1556,85 @@ function buildSiteFiber() {
   // CONSTRUCTION DES DÉRIVATIONS RAMIFIÉES À 45° (Projets, Formation, Profil, Parcours, Contact)
   // =========================================================================
   const builtBranches = [];
+  const builtSecondary = [];
+  const builtRowNodes = new Map();
+  let vitrineRange = null;
+
+  function registerSecondaryTrack({ id, projectId, behindCapture = '', anchorY, d, pads = [] }) {
+    if (!d) return;
+    secBaseLayer.append(
+      createSvgEl('path', {
+        class: 'sf-sec__base',
+        'data-sec-base': id,
+        d
+      })
+    );
+    const sGlow = isDesktop
+      ? createSvgEl('path', { class: 'sf-sec__glow', d })
+      : null;
+    if (sGlow) secGlowLayer.append(sGlow);
+
+    const sPulse = createSvgEl('path', {
+      class: 'sf-sec__pulse',
+      'data-sec-id': id,
+      'data-sec-project': projectId || '',
+      'data-behind-capture': behindCapture,
+      'data-active': 'false',
+      d
+    });
+    secPulseLayer.append(sPulse);
+
+    const len = sPulse.getTotalLength();
+    if (!len) return;
+
+    const headEl = createSvgEl('circle', {
+      class: 'sf-sec__head',
+      r: isDesktop ? '3.3' : '2.4',
+      cx: '0',
+      cy: '0'
+    });
+    secPulseLayer.append(headEl);
+
+    const padEls = pads.map(p => {
+      const circle = createSvgEl('circle', {
+        class: 'sf-pad',
+        'data-sec-pad': id,
+        cx: p.x.toFixed(1),
+        cy: p.y.toFixed(1),
+        r: String(p.r || (isDesktop ? 3.3 : 2.3))
+      });
+      branchPadsLayer.append(circle);
+      return { el: circle, at: p.at ?? 0.5 };
+    });
+
+    builtSecondary.push({
+      id,
+      projectId,
+      behindCapture,
+      anchorY,
+      len,
+      glowEl: sGlow,
+      pulseEl: sPulse,
+      headEl,
+      pads: padEls
+    });
+  }
+
+  function registerVitrineRowNode(projectId, x, y) {
+    const g = createSvgEl('g', {
+      class: `sf-row-node${revealedVitrineRows.has(projectId) ? ' is-lit' : ''}`,
+      'data-vitrine-node': projectId,
+      transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`
+    });
+    g.append(
+      createSvgEl('circle', { class: 'sf-row-node__halo', r: isDesktop ? '10' : '7' }),
+      createSvgEl('circle', { class: 'sf-row-node__ring', r: isDesktop ? '5' : '3.6' }),
+      createSvgEl('circle', { class: 'sf-row-node__core', r: isDesktop ? '2.1' : '1.6' })
+    );
+    branchPadsLayer.append(g);
+    builtRowNodes.set(projectId, g);
+  }
+
   function registerBranch({ id, sectionId, d, triggerLen, spanLen, dark = false, pads = [] }) {
     if (!d) return;
     branchBaseLayer.append(
@@ -1497,6 +1749,169 @@ function buildSiteFiber() {
           { x: xR - 18, y: vitBottom + 28, at: 0.98 }
         ]
       });
+
+      // --- 1B. PISTES SECONDAIRES DE LA VITRINE (5 trajets variés, 3 derrière les captures, 1 impulsion active) ---
+      vitrineRange = { top: vitTop, bottom: vitBottom };
+      const cardBoxes = vitrineCards.map(card => {
+        const mediaEl = card.querySelector('.showcase-card__media');
+        const bodyEl = card.querySelector('.showcase-card__body');
+        return {
+          id: card.dataset.projectId,
+          reverse: card.classList.contains('showcase-card--reverse'),
+          card: getLayoutBoxInMain(card),
+          media: getLayoutBoxInMain(mediaEl),
+          body: getLayoutBoxInMain(bodyEl)
+        };
+      });
+
+      // Nœud raccordé en marge côté capture pour chaque rangée de la vitrine
+      for (const cb of cardBoxes) {
+        if (!cb.media) continue;
+        const nx = cb.reverse ? xR : xL;
+        const ny = cb.media.top + Math.min(44, cb.media.height * 0.16);
+        registerVitrineRowNode(cb.id, nx, ny);
+      }
+
+      const b0 = cardBoxes[0]; // BokkPlay (capture gauche)
+      const b1 = cardBoxes[1]; // Factura (capture droite)
+      const b2 = cardBoxes[2]; // e-Sénégal (capture gauche)
+      const b3 = cardBoxes[3]; // Leeral (capture droite)
+
+      // Piste secondaire 1 : passe derrière le bas de la capture BokkPlay (gauche → droite) puis couloir 0→1
+      if (b0?.media && b0?.body && b1?.card) {
+        const yPass = b0.media.bottom - Math.round(b0.media.height * 0.17);
+        const gapX = b0.media.right + Math.round((b0.body.left - b0.media.right) * 0.44);
+        const yCorr = b0.card.bottom + Math.round((b1.card.top - b0.card.bottom) * 0.44);
+        const d1 = [
+          `M ${xL.toFixed(1)} ${(yPass - 14).toFixed(1)}`,
+          `L ${(xL + 14).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${(gapX - 10).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yPass + 10).toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yCorr - 14).toFixed(1)}`,
+          `L ${(gapX + 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${(xR - 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${xR.toFixed(1)} ${(yCorr + 14).toFixed(1)}`
+        ].join(' ');
+        registerSecondaryTrack({
+          id: 'vit-sec-bokkplay',
+          projectId: 'bokkplay',
+          behindCapture: 'bokkplay',
+          anchorY: b0.media.top + b0.media.height * 0.52,
+          d: d1,
+          pads: [
+            { x: xL + 14, y: yPass, at: 0.06 },
+            { x: gapX, y: yPass + 18, at: 0.52 },
+            { x: xR - 14, y: yCorr, at: 0.94 }
+          ]
+        });
+
+        // Piste secondaire 2 : dérivation inter-rangée variée sous BokkPlay (dans le padding bas libre)
+        const yUnder = Math.max(b0.media.bottom, b0.body.bottom) + 26;
+        const yStep = yUnder + 14;
+        const xBreak = b0.media.left + Math.round(b0.media.width * 0.48);
+        const xEnd = b0.media.right - 22;
+        if (yStep < b0.card.bottom - 10 && xEnd > xBreak + 28) {
+          const d2 = [
+            `M ${xL.toFixed(1)} ${(yUnder - 12).toFixed(1)}`,
+            `L ${(xL + 12).toFixed(1)} ${yUnder.toFixed(1)}`,
+            `L ${xBreak.toFixed(1)} ${yUnder.toFixed(1)}`,
+            `L ${(xBreak + 14).toFixed(1)} ${yStep.toFixed(1)}`,
+            `L ${xEnd.toFixed(1)} ${yStep.toFixed(1)}`
+          ].join(' ');
+          registerSecondaryTrack({
+            id: 'vit-sec-corridor-01',
+            projectId: 'bokkplay',
+            anchorY: yUnder,
+            d: d2,
+            pads: [
+              { x: xBreak, y: yUnder, at: 0.56 },
+              { x: xEnd, y: yStep, at: 0.96 }
+            ]
+          });
+        }
+      }
+
+      // Piste secondaire 3 : passe derrière le bas de la capture Factura (droite → gauche) puis couloir 1→2
+      if (b1?.media && b1?.body && b2?.card) {
+        const yPass = b1.media.bottom - Math.round(b1.media.height * 0.19);
+        const gapX = b1.body.right + Math.round((b1.media.left - b1.body.right) * 0.56);
+        const yCorr = b1.card.bottom + Math.round((b2.card.top - b1.card.bottom) * 0.44);
+        const d3 = [
+          `M ${xR.toFixed(1)} ${(yPass - 14).toFixed(1)}`,
+          `L ${(xR - 14).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${(gapX + 10).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yPass + 10).toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yCorr - 14).toFixed(1)}`,
+          `L ${(gapX - 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${(xL + 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${xL.toFixed(1)} ${(yCorr + 14).toFixed(1)}`
+        ].join(' ');
+        registerSecondaryTrack({
+          id: 'vit-sec-factura',
+          projectId: 'factura',
+          behindCapture: 'factura',
+          anchorY: b1.media.top + b1.media.height * 0.52,
+          d: d3,
+          pads: [
+            { x: xR - 14, y: yPass, at: 0.06 },
+            { x: gapX, y: yPass + 18, at: 0.52 },
+            { x: xL + 14, y: yCorr, at: 0.94 }
+          ]
+        });
+      }
+
+      // Piste secondaire 4 : passe derrière le bas de la capture e-Sénégal (gauche → droite) puis couloir 2→3
+      if (b2?.media && b2?.body && b3?.card) {
+        const yPass = b2.media.bottom - Math.round(b2.media.height * 0.15);
+        const gapX = b2.media.right + Math.round((b2.body.left - b2.media.right) * 0.44);
+        const yCorr = b2.card.bottom + Math.round((b3.card.top - b2.card.bottom) * 0.48);
+        const d4 = [
+          `M ${xL.toFixed(1)} ${(yPass - 14).toFixed(1)}`,
+          `L ${(xL + 14).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${(gapX - 10).toFixed(1)} ${yPass.toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yPass + 10).toFixed(1)}`,
+          `L ${gapX.toFixed(1)} ${(yCorr - 14).toFixed(1)}`,
+          `L ${(gapX + 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${(xR - 14).toFixed(1)} ${yCorr.toFixed(1)}`,
+          `L ${xR.toFixed(1)} ${(yCorr + 14).toFixed(1)}`
+        ].join(' ');
+        registerSecondaryTrack({
+          id: 'vit-sec-esenegal',
+          projectId: 'e-senegal',
+          behindCapture: 'e-senegal',
+          anchorY: b2.media.top + b2.media.height * 0.52,
+          d: d4,
+          pads: [
+            { x: xL + 14, y: yPass, at: 0.06 },
+            { x: gapX, y: yPass + 18, at: 0.52 },
+            { x: xR - 14, y: yCorr, at: 0.94 }
+          ]
+        });
+      }
+
+      // Piste secondaire 5 : raccordement bas de vitrine sous Leeral (droite → gauche, au-dessus du catalogue)
+      if (b3?.media && b3?.body) {
+        const yClose = Math.max(b3.media.bottom, b3.body.bottom) + 34;
+        const catTopLim = catalogSection ? getLayoutBoxInMain(catalogSection).top - 12 : yClose + 20;
+        const yLine = Math.min(yClose, catTopLim);
+        const d5 = [
+          `M ${xR.toFixed(1)} ${(yLine - 16).toFixed(1)}`,
+          `L ${(xR - 16).toFixed(1)} ${yLine.toFixed(1)}`,
+          `L ${(xL + 16).toFixed(1)} ${yLine.toFixed(1)}`,
+          `L ${xL.toFixed(1)} ${(yLine + 16).toFixed(1)}`
+        ].join(' ');
+        registerSecondaryTrack({
+          id: 'vit-sec-leeral-close',
+          projectId: 'leeral',
+          anchorY: b3.media.top + b3.media.height * 0.62,
+          d: d5,
+          pads: [
+            { x: xR - 16, y: yLine, at: 0.08 },
+            { x: (xL + xR) * 0.5, y: yLine, at: 0.5 },
+            { x: xL + 16, y: yLine, at: 0.92 }
+          ]
+        });
+      }
     }
 
     // --- 2. FORMATION : dérivation PCB discrète à 45° dans la marge droite ---
@@ -1649,6 +2064,32 @@ function buildSiteFiber() {
     }
   } else {
     // --- MOBILE (< 1024px) : piste latérale unique + courtes dérivations à 45° dans la marge gauche ---
+    const vitrineEl = document.querySelector('#vitrine-list');
+    if (vitrineEl) {
+      const vitBox = getLayoutBoxInMain(vitrineEl);
+      vitrineRange = { top: vitBox.top, bottom: vitBox.bottom };
+      vitrineCards.forEach(card => {
+        const box = getLayoutBoxInMain(card);
+        if (!box) return;
+        const pid = card.dataset.projectId;
+        const ny = box.top + 22;
+        registerVitrineRowNode(pid, xL, ny);
+        const spurX = 20;
+        const spurD = [
+          `M ${xL.toFixed(1)} ${(ny + 8).toFixed(1)}`,
+          `L ${spurX.toFixed(1)} ${(ny + 17).toFixed(1)}`,
+          `L ${spurX.toFixed(1)} ${(ny + 42).toFixed(1)}`
+        ].join(' ');
+        registerSecondaryTrack({
+          id: `m-vit-${pid}`,
+          projectId: pid,
+          anchorY: box.top + box.height * 0.35,
+          d: spurD,
+          pads: [{ x: spurX, y: ny + 42, r: 2.2, at: 0.9 }]
+        });
+      });
+    }
+
     const mobileSpurTargets = [
       { node: projetsNode, id: 'm-projets-spur', drop: 44, dark: false },
       { node: formationNode, id: 'm-formation-spur', drop: 36, dark: false },
@@ -1740,10 +2181,123 @@ function buildSiteFiber() {
   siteFiber.terminalEl = terminalEl;
   siteFiber.nodes = builtNodes;
   siteFiber.branches = builtBranches;
+  siteFiber.rowNodes = builtRowNodes;
+  siteFiber.secondaryTracks = builtSecondary;
+  siteFiber.vitrineRange = vitrineRange;
 
   siteFiberRoot.dataset.mode = isDesktop ? 'desktop' : 'mobile';
   siteFiberRoot.dataset.branchCount = String(builtBranches.length);
+  siteFiberRoot.dataset.secondaryCount = String(builtSecondary.length);
   updateSiteFiberScroll(true);
+}
+
+// Impulsion unique à la fois sur les pistes secondaires de la vitrine
+function updateVitrineSecondaryPulse(now) {
+  const tracks = siteFiber.secondaryTracks;
+  if (!tracks.length || !siteMainEl) return;
+
+  const paused = isMotionPaused();
+  if (paused || !siteFiber.vitrineRange) {
+    for (const tr of tracks) {
+      tr.pulseEl.style.opacity = '0';
+      tr.pulseEl.dataset.active = 'false';
+      if (tr.glowEl) tr.glowEl.style.opacity = '0';
+      if (tr.headEl) tr.headEl.style.opacity = '0';
+      for (const pad of tr.pads) pad.el.classList.remove('is-lit');
+    }
+    siteFiber.activeSecId = null;
+    if (siteFiberRoot) siteFiberRoot.dataset.activeSecondary = '';
+    return;
+  }
+
+  const mainTopInDoc = siteMainEl.getBoundingClientRect().top + window.scrollY;
+  const focusY = window.scrollY - mainTopInDoc + window.innerHeight * 0.48;
+  const inVitrine =
+    focusY >= siteFiber.vitrineRange.top - 140 && focusY <= siteFiber.vitrineRange.bottom + 180;
+
+  let chosen = null;
+  if (inVitrine) {
+    let bestDist = Infinity;
+    for (const tr of tracks) {
+      const dist = Math.abs(focusY - tr.anchorY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        chosen = tr;
+      }
+    }
+  }
+
+  if (chosen && chosen.id !== siteFiber.activeSecId) {
+    siteFiber.activeSecId = chosen.id;
+    siteFiber.activeSecStart = now;
+  } else if (!chosen) {
+    siteFiber.activeSecId = null;
+  }
+
+  const isDesktop = siteFiberRoot?.dataset.mode === 'desktop';
+  const cycleMs = isDesktop ? 2700 : 2100;
+  const travelMs = isDesktop ? 2150 : 1600;
+
+  for (const tr of tracks) {
+    const isChosen = Boolean(chosen && tr.id === chosen.id);
+    if (!isChosen) {
+      tr.pulseEl.style.opacity = '0';
+      tr.pulseEl.dataset.active = 'false';
+      if (tr.glowEl) tr.glowEl.style.opacity = '0';
+      if (tr.headEl) tr.headEl.style.opacity = '0';
+      for (const pad of tr.pads) pad.el.classList.remove('is-lit');
+      continue;
+    }
+
+    const elapsed = (now - siteFiber.activeSecStart) % cycleMs;
+    if (elapsed > travelMs) {
+      tr.pulseEl.style.opacity = '0';
+      tr.pulseEl.dataset.active = 'true';
+      if (tr.glowEl) tr.glowEl.style.opacity = '0';
+      if (tr.headEl) tr.headEl.style.opacity = '0';
+      for (const pad of tr.pads) pad.el.classList.remove('is-lit');
+      continue;
+    }
+
+    const rawT = elapsed / travelMs;
+    const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+    const beamLen = isDesktop ? Math.min(180, tr.len * 0.24) : Math.min(26, tr.len * 0.6);
+    const headDist = t * (tr.len + beamLen);
+    const edgeFade = Math.min(1, rawT * 8, (1 - rawT) * 7);
+    const dashArray = `${beamLen.toFixed(1)} ${(tr.len + beamLen * 2).toFixed(1)}`;
+    const dashOffset = `${(beamLen - headDist).toFixed(1)}`;
+
+    tr.pulseEl.style.opacity = edgeFade.toFixed(3);
+    tr.pulseEl.style.strokeDasharray = dashArray;
+    tr.pulseEl.style.strokeDashoffset = dashOffset;
+    tr.pulseEl.dataset.active = 'true';
+
+    if (tr.glowEl) {
+      tr.glowEl.style.opacity = (edgeFade * 0.9).toFixed(3);
+      tr.glowEl.style.strokeDasharray = dashArray;
+      tr.glowEl.style.strokeDashoffset = dashOffset;
+    }
+
+    if (tr.headEl) {
+      if (headDist >= 0 && headDist <= tr.len) {
+        const pt = tr.pulseEl.getPointAtLength(headDist);
+        tr.headEl.setAttribute('cx', pt.x.toFixed(1));
+        tr.headEl.setAttribute('cy', pt.y.toFixed(1));
+        tr.headEl.style.opacity = edgeFade.toFixed(3);
+      } else {
+        tr.headEl.style.opacity = '0';
+      }
+    }
+
+    const headFrac = headDist / tr.len;
+    for (const pad of tr.pads) {
+      pad.el.classList.toggle('is-lit', Math.abs(headFrac - pad.at) < 0.14);
+    }
+  }
+
+  if (siteFiberRoot) {
+    siteFiberRoot.dataset.activeSecondary = chosen ? chosen.id : '';
+  }
 }
 
 function updateSiteFiberScroll(snap = false) {
@@ -2104,6 +2658,9 @@ function tick(now) {
   // 4. Fil conducteur continu sur tout le portfolio (avance / recule au défilement)
   updateSiteFiberScroll(false);
 
+  // 5. Impulsion unique à la fois sur les pistes secondaires de la vitrine
+  updateVitrineSecondaryPulse(now);
+
   rafId = window.requestAnimationFrame(tick);
 }
 
@@ -2131,6 +2688,7 @@ function syncMotionState() {
     resetTransforms();
     revealAllScenesImmediate();
     updateSiteFiberScroll(true);
+    updateVitrineSecondaryPulse(performance.now());
   } else {
     scrollState.cur = readScrollProgress();
     scrollState.target = scrollState.cur;
