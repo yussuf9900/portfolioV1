@@ -10,10 +10,13 @@ const skills = [
 document.querySelector('#skills-grid').innerHTML = skills
   .map(
     ([icon, title, description], i) => `
-    <article class="skill">
-      <div class="skill-top"><span class="skill-icon" aria-hidden="true">${icon}</span><span>0${i + 1}</span></div>
-      <h3>${title}</h3>
-      <p>${description}</p>
+    <article class="skill-row">
+      <div class="skill-row__head">
+        <h3>${title}</h3>
+        <span class="skill-row__num">0${i + 1} ${icon}</span>
+      </div>
+      <p>${description.replace(/<br>/g, ' · ')}</p>
+      <span class="skill-row__tag">DEVSECOPS &amp; INGÉNIERIE →</span>
     </article>`
   )
   .join('');
@@ -95,8 +98,8 @@ document.querySelector('#project-grid').innerHTML = projects
         <p class="work-info__cat">${p.category}</p>
         <p class="work-info__desc">${p.detail}</p>
         <span class="work-info__tags">${p.tags}</span>
-        <button type="button" class="ink-btn ink-btn--sm" data-project-index="${i}">
-          <span>${p.url !== '#' ? 'Voir le projet & étude de cas ↗' : 'Étude de cas ↗'}</span>
+        <button type="button" class="rect-btn rect-btn--sm" data-project-index="${i}">
+          ${p.url !== '#' ? 'VOIR LE PROJET &amp; ÉTUDE DE CAS ↗' : 'ÉTUDE DE CAS ↗'}
         </button>
       </div>
     </article>`
@@ -124,9 +127,9 @@ function openProjectDialog(index) {
   projectMeta.innerHTML = project.highlights.map(item => `<span>${item}</span>`).join('');
   projectActions.innerHTML =
     project.url !== '#'
-      ? `<a class="ink-btn ink-btn--light" href="${project.url}" target="_blank" rel="noopener noreferrer"><span>Visiter le site live ↗</span></a>
-         <button type="button" class="pill-control" id="project-dialog-close-btn">Fermer</button>`
-      : `<button type="button" class="ink-btn ink-btn--light" id="project-dialog-close-btn"><span>Fermer l’aperçu</span></button>`;
+      ? `<a class="rect-btn rect-btn--light" href="${project.url}" target="_blank" rel="noopener noreferrer">VISITER LE SITE LIVE ↗</a>
+         <button type="button" class="minimal-btn" style="color:#E4E4E2;border-color:rgba(255,255,255,0.28);" id="project-dialog-close-btn">FERMER</button>`
+      : `<button type="button" class="rect-btn rect-btn--light" id="project-dialog-close-btn">FERMER L’APERÇU</button>`;
   projectActions.querySelector('#project-dialog-close-btn')?.addEventListener('click', () => projectDialog.close());
   projectDialog.showModal();
 }
@@ -352,12 +355,9 @@ const observer = new IntersectionObserver(
 );
 
 document
-  .querySelectorAll('.skill,.work-row,.profile__grid,.timeline article,.credential-card,.cv-panel,.immersion')
+  .querySelectorAll('.skill-row,.work-row,.profile__layout,.row-item,.cred-row,.immersion')
   .forEach(el => {
     el.classList.add('reveal');
-    if (el.matches('.skill,.credential-card')) {
-      el.style.transitionDelay = `${([...el.parentElement.children].indexOf(el) % 3) * 85}ms`;
-    }
     observer.observe(el);
   });
 

@@ -4,37 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#E4E4E2">
-<meta name="description" content="Youssou Sall — Développeur Web, Mobile & DevSecOps à Dakar. Architecture sécurisée, CI/CD, forensique et interfaces haute performance.">
+<meta name="description" content="Youssou Sall — Ingénieur DevSecOps & Développeur Web/Mobile à Dakar. Architecture sécurisée, CI/CD, forensique et interfaces soignées.">
 <title>Youssou Sall — DevSecOps &amp; Développeur Créatif | YS</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23181817'/%3E%3Ctext x='10' y='43' font-size='28' fill='%23E4E4E2' font-family='sans-serif' font-weight='700'%3EYS%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23181817'/%3E%3Ctext x='11' y='43' font-size='28' fill='%23E4E4E2' font-family='sans-serif' font-weight='700'%3EYS%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/main.js"></script>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<div class="scroll-bar" id="scroll-bar" aria-hidden="true"></div>
 <a class="skip" href="#erga">Aller au contenu</a>
 
 <header class="site-header">
   <a class="site-header__logo" href="#top" aria-label="Youssou Sall, accueil">
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="3" y="3" width="58" height="58" rx="16" stroke="currentColor" stroke-width="3"/>
-      <path d="M17 21L25.5 34V44M34 21L25.5 34" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M47 24.5C47 22 44.5 20.5 41.5 20.5C38.5 20.5 36.5 22.2 36.5 24.5C36.5 29.5 47.5 28.5 47.5 36.5C47.5 40 44.8 42.5 41.2 42.5C37.8 42.5 35.8 40.5 35.5 38" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+      <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
+      <path d="M16 20L24.5 33V44M33 20L24.5 33" stroke="#E4E4E2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M47 24C47 21.5 44.5 20 41.5 20C38.5 20 36.5 21.7 36.5 24C36.5 29 47.5 28 47.5 36C47.5 39.5 44.8 42 41.2 42C37.8 42 35.8 40 35.5 37.5" stroke="#E4E4E2" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
-    <span class="logo-text">Youssou Sall</span>
   </a>
 
   <nav class="site-header__nav" aria-label="Navigation principale">
     <a href="#top">Accueil</a>
     <a href="#erga">Projets</a>
-    <a href="#skills">Expertises</a>
     <a href="#profil">Profil</a>
-    <a href="#journey">Parcours</a>
-    <a class="ink-btn ink-btn--sm" href="#contact"><span>Parlons-en</span></a>
+    <a href="#skills">Expertises</a>
+    <a class="rect-btn rect-btn--sm" href="#contact">CONTACT</a>
+    <span class="lang-tag">SN / FR</span>
   </nav>
 
   <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
@@ -45,16 +43,16 @@
   </button>
 </header>
 
-<!-- Full-screen Sumi-Ink Overlay Menu -->
+<!-- Fullscreen Sumi-Ink Menu -->
 <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="menu__body">
-    <nav class="menu__nav" aria-label="Menu mobile">
-      <a class="menu__link" href="#top"><span class="menu__num">01</span><span class="menu__word">Accueil</span></a>
-      <a class="menu__link" href="#erga"><span class="menu__num">02</span><span class="menu__word">Projets</span></a>
-      <a class="menu__link" href="#skills"><span class="menu__num">03</span><span class="menu__word">Expertises</span></a>
-      <a class="menu__link" href="#profil"><span class="menu__num">04</span><span class="menu__word">Profil</span></a>
-      <a class="menu__link" href="#journey"><span class="menu__num">05</span><span class="menu__word">Parcours &amp; CV</span></a>
-      <a class="menu__link" href="#contact"><span class="menu__num">06</span><span class="menu__word">Contact</span></a>
+    <nav class="menu__nav" aria-label="Navigation mobile">
+      <a class="menu__link" href="#top"><span class="menu__num">01</span><span>Accueil</span></a>
+      <a class="menu__link" href="#erga"><span class="menu__num">02</span><span>Projets</span></a>
+      <a class="menu__link" href="#skills"><span class="menu__num">03</span><span>Expertises</span></a>
+      <a class="menu__link" href="#profil"><span class="menu__num">04</span><span>Profil &amp; CV</span></a>
+      <a class="menu__link" href="#journey"><span class="menu__num">05</span><span>Parcours</span></a>
+      <a class="menu__link" href="#contact"><span class="menu__num">06</span><span>Contact</span></a>
     </nav>
     <div class="menu__foot">
       <span>DAKAR, SÉNÉGAL · 14.75° N — 17.40° W</span>
@@ -64,102 +62,187 @@
 </div>
 
 <main id="top">
-  <!-- Sculptural Paper Hero (D.A.D. Inspired · DevSecOps) -->
+  <!-- D.A.D.-Inspired Sumi-e Hero with Giant Background Watermark -->
   <section class="hero" aria-label="Présentation">
-    <div class="hero__meta">
-      <span class="availability"><i class="status-dot"></i> DISPONIBLE · DEVSECOPS &amp; FULL STACK</span>
-      <span class="coords">DAKAR · 14.75° N — 17.40° W · SEC-BY-DESIGN</span>
+    <div class="hero__watermark" aria-hidden="true">DEVSECOPS</div>
+
+    <!-- Misty Sumi-e Layered SVG Mountains -->
+    <div class="sumi-landscape" aria-hidden="true">
+      <svg class="sumi-svg" viewBox="0 0 1440 540" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="mist-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#B8B7B2" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.05"/>
+          </linearGradient>
+          <linearGradient id="mist-mid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9B9A94" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.1"/>
+          </linearGradient>
+          <linearGradient id="mist-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#767570" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.95"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,330 Q210,230 410,295 T840,245 T1220,285 L1440,220 L1440,540 L0,540 Z" fill="url(#mist-far)"/>
+        <path d="M0,380 Q180,260 390,340 T780,300 T1160,260 L1440,320 L1440,540 L0,540 Z" fill="url(#mist-mid)"/>
+        <path d="M0,430 Q260,360 520,420 T1040,375 T1440,410 L1440,540 L0,540 Z" fill="url(#mist-near)"/>
+      </svg>
     </div>
 
-    <div class="hero__center">
-      <h1 class="hero__title">Code, sécurité<br>et résilience<br>by design.</h1>
-      <p class="hero__sub">
-        <strong>Youssou Sall</strong> — Développeur Web &amp; Mobile orienté <strong>DevSecOps</strong>, réseaux et cybersécurité.
-      </p>
-      <div class="hero__actions">
-        <a class="ink-btn" href="#erga"><span>Explorer mes réalisations ↗</span></a>
-        <a class="ghost-btn" href="#contact">Discuter d’un projet</a>
-      </div>
-    </div>
-
-    <!-- Layered Parallax Portrait Stage -->
-    <div class="hero__stage">
-      <div class="ink-blob ink-blob--left" aria-hidden="true"></div>
-      <div class="ink-blob ink-blob--right" aria-hidden="true"></div>
-      <figure class="portrait-arch" id="parallax-portrait">
-        <div class="portrait-arch__frame">
-          <img src="/media/profile.jpeg" alt="Portrait de Youssou Sall, développeur DevSecOps, web et mobile" width="1920" height="2560" fetchpriority="high">
+    <div class="hero__inner">
+      <div class="hero__content">
+        <span class="hero__eyebrow">YOUSSOU SALL · DEVSECOPS &amp; DÉVELOPPEUR CRÉATIF</span>
+        <h1 class="hero__title">Code, sécurité<br>et résilience<br>by design</h1>
+        <p class="hero__desc">
+          Je conçois des applications web et mobiles avec rigueur et précision. De l’architecture CI/CD à l’investigation forensique, chaque interface est pensée pour durer.
+        </p>
+        <div class="hero__actions">
+          <a class="rect-btn" href="#erga">VOIR MES PROJETS ↗</a>
+          <a class="text-link" href="#profil">À propos de moi →</a>
         </div>
-        <figcaption>
-          <span>YOUSSOU SALL</span>
-          <small>DEVSECOPS · WEB &amp; MOBILE · CYBERSÉCURITÉ</small>
-        </figcaption>
-      </figure>
+      </div>
+
+      <!-- Hanging Paper Tags (Signature d-a-d.gr detail) -->
+      <div class="hanging-tags" aria-hidden="true">
+        <div class="branch-line"></div>
+        <div class="tag-hang" style="--delay:0s; --h:128px;"><span>CI/CD &amp; DEVOPS</span></div>
+        <div class="tag-hang" style="--delay:0.4s; --h:104px;"><span>CYBERSÉCURITÉ</span></div>
+        <div class="tag-hang" style="--delay:0.8s; --h:136px;"><span>FORENSIQUE</span></div>
+        <div class="tag-hang" style="--delay:0.2s; --h:114px;"><span>WEB &amp; MOBILE</span></div>
+      </div>
     </div>
 
-    <div class="hero__bottom">
-      <a href="#erga" class="scroll-cue">
-        <span class="scroll-cue__circle">↓</span>
-        <span>SCROLL POUR EXPLORER</span>
-      </a>
-      <div class="experience-controls">
-        <button type="button" id="sound" class="pill-control sound-toggle" aria-pressed="true">Son : prêt au clic <span aria-hidden="true">◉</span></button>
-        <button type="button" id="motion" class="pill-control" aria-pressed="false">Animations : actives <span>Ⅱ</span></button>
-      </div>
+    <div class="hero__controls">
+      <button type="button" id="sound" class="minimal-btn sound-toggle" aria-pressed="true">Son : prêt au clic <span aria-hidden="true">◉</span></button>
+      <button type="button" id="motion" class="minimal-btn" aria-pressed="false">Animations : actives <span>Ⅱ</span></button>
     </div>
   </section>
 
-  <!-- Work / Projets (Alternating Sculptural Showcase) -->
+  <!-- Ink Brush Divider -->
+  <div class="ink-divider" aria-hidden="true"></div>
+
+  <!-- Work / Projets -->
   <section class="works" id="erga" aria-labelledby="works-title">
-    <div class="chapter-head">
-      <span class="chapter-index">01 / SÉLECTION</span>
-      <h2 class="chapter__title" id="works-title">Projets <sup>(05)</sup></h2>
-      <p class="chapter__lead">Des univers différents, conçus avec précision et patience — de l’idée jusqu’au déploiement.</p>
+    <div class="works__header">
+      <div>
+        <h2 class="section-title" id="works-title">Projets</h2>
+      </div>
+      <p class="works__intro">
+        Sur certains projets je conçois et j’architecture. Sur d’autres, je sécurise et j’optimise. Des univers différents, la même exigence.
+      </p>
     </div>
+
     <div class="works__list" id="project-grid"></div>
 
-    <!-- Immersion Bonus Level -->
     <div class="immersion">
       <img src="/media/portal.webp" loading="lazy" alt="Portail électrique bleu dans une ville numérique futuriste">
       <div class="immersion__content">
-        <span class="chapter-index chapter-index--light">BONUS LEVEL / UNIVERS CRÉATIF</span>
+        <span class="immersion__tag">BONUS LEVEL / UNIVERS CRÉATIF</span>
         <h3>Au-delà de l’interface.</h3>
-        <button class="ink-btn ink-btn--light" id="open-film"><span>Explorer l’immersion ▷</span></button>
+        <button class="rect-btn rect-btn--light" id="open-film">EXPLORER L’IMMERSION ▷</button>
       </div>
       <span class="film-duration">FILM DIGITAL — 00:10</span>
     </div>
   </section>
 
-  <!-- Skills / Expertises -->
+  <!-- Skills / Expertises (Exact d-a-d.gr 2-column hairline split) -->
   <section class="skills" id="skills" aria-labelledby="skills-title">
-    <div class="chapter-head">
-      <span class="chapter-index">02 / STACK DEVSECOPS</span>
-      <h2 class="skills__title" id="skills-title">Développer, sécuriser<br>et opérer</h2>
-      <p class="chapter__lead">Une approche unifiée entre ingénierie logicielle, sécurité réseau, forensique et automatisation.</p>
+    <div class="skills__layout">
+      <div class="skills__sticky">
+        <h2 class="section-title" id="skills-title">Développer,<br>sécuriser<br>et opérer</h2>
+      </div>
+      <div class="skills__rows" id="skills-grid"></div>
     </div>
-    <div class="skills__grid" id="skills-grid"></div>
   </section>
 
-  <!-- Profile / À propos -->
+  <!-- Profile / À propos (Atmospheric Mist Wash + Portrait) -->
   <section class="profile" id="profil" aria-labelledby="profile-title">
-    <div class="profile__grid">
-      <div class="profile__left">
-        <span class="chapter-index">03 / PROFIL DEVSECOPS</span>
-        <h2 class="profile__title" id="profile-title">Bâtir vite,<br>sécuriser dès l’origine.</h2>
-        <div class="profile__meta">
-          <span><i class="status-dot"></i> PIKINE, DAKAR, SÉNÉGAL</span>
-          <span>DEV × SEC × OPS</span>
+    <div class="profile__wash" aria-hidden="true"></div>
+    <div class="profile__layout">
+      <div class="profile__text">
+        <span class="profile__eyebrow">YS SIGNIFIE DEV × SEC × OPS</span>
+        <h2 class="section-title" id="profile-title">Un artisan dans<br>le monde numérique</h2>
+        <p class="profile__lead">
+          J’aime quand une interface ne se contente pas de fonctionner, mais inspire confiance et donne envie d’explorer.
+        </p>
+        <p>
+          Je suis Youssou Sall, développeur web et mobile orienté DevSecOps basé à Dakar. Je conçois des sites et applications web et mobiles, avec une attention particulière à la sécurité, aux performances et à l’expérience utilisateur.
+        </p>
+        <p>
+          Titulaire d’un BTS en Informatique Industrielle et Réseau, je poursuis une licence en Sciences informatiques et Mathématiques de la Cybersécurité. L’investigation forensique (FTK Imager, Volatility, Autopsy), la défense réseau et l’automatisation guident ma manière de construire des systèmes robustes.
+        </p>
+        <div class="profile__actions">
+          <a class="rect-btn" id="cv-download" aria-disabled="true" role="link" tabindex="0" aria-describedby="cv-status">TÉLÉCHARGER MON CV ↓</a>
+          <span id="cv-status" class="cv-note" role="status">Format PDF</span>
         </div>
       </div>
-      <div class="profile__right">
-        <p class="profile__lead">Une application réussie est à la fois fluide pour l’utilisateur et résiliente face aux menaces.</p>
-        <p>Je suis Youssou Sall, développeur web et mobile orienté DevSecOps basé à Dakar. Je conçois des interfaces modernes et des architectures backend fiables, en intégrant la sécurité dès la phase de design.</p>
-        <p>Titulaire d’un BTS en Informatique Industrielle et Réseau, je poursuis une licence en Sciences informatiques et Mathématiques de la Cybersécurité. L’investigation forensique (FTK Imager, Volatility, Autopsy), la défense réseau et l’automatisation (Azure DevOps Boards, Git) guident ma manière de livrer des systèmes robustes.</p>
+
+      <div class="profile__portrait">
+        <figure class="portrait-frame-dad">
+          <img src="/media/profile.jpeg" alt="Portrait de Youssou Sall, développeur DevSecOps, web et mobile" width="1920" height="2560" loading="lazy">
+          <figcaption>PIKINE, DAKAR · 14.75° N — 17.40° W</figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- Dark Sumi-Ink Chapter: Scroll-Driven Sequence -->
+  <!-- Parcours & Certifications (Clean Hairline Rows) -->
+  <section class="journey" id="journey" aria-labelledby="journey-title">
+    <div class="skills__layout">
+      <div class="skills__sticky">
+        <span class="profile__eyebrow">PARCOURS &amp; EXPÉRIENCES</span>
+        <h2 class="section-title" id="journey-title">Apprendre.<br>Créer.<br>Évoluer.</h2>
+      </div>
+      <div class="timeline-rows">
+        <article class="row-item">
+          <span class="row-item__meta">01 / ORANGE DIGITAL CENTER · DEPUIS FÉV. 2026</span>
+          <h3>Développeur Web &amp; Mobile</h3>
+          <p>Contrat en alternance · Sonatel Academy · Dakar, sur site.</p>
+        </article>
+        <article class="row-item">
+          <span class="row-item__meta">02 / INDÉPENDANT · JANV. 2024 – FÉV. 2026</span>
+          <h3>Développeur Web &amp; Mobile</h3>
+          <p>Plateforme clients-prestataires et EcoShop, de l’authentification aux interfaces React et React Native.</p>
+        </article>
+        <article class="row-item">
+          <span class="row-item__meta">03 / VOLKENO · AOÛT – DÉC. 2025</span>
+          <h3>Développeur Full Stack</h3>
+          <p>Stage hybride · Participation au développement d’une application web de gestion de sondages.</p>
+        </article>
+        <article class="row-item">
+          <span class="row-item__meta">04 / QUALISOLAIRE · FÉV. – JUIL. 2025</span>
+          <h3>Technicien en énergie solaire</h3>
+          <p>Contrat en alternance · Région de Dakar, sur site.</p>
+        </article>
+        <article class="row-item">
+          <span class="row-item__meta">05 / PROJET FORENSIQUE · MAI 2025</span>
+          <h3>Investigation sur Metasploitable 2</h3>
+          <p>Simulation contrôlée, acquisition avec FTK Imager, analyses avec Volatility et Autopsy, puis rapport d’incident.</p>
+        </article>
+        <article class="row-item">
+          <span class="row-item__meta">06 / WILDAF · JANV. – MARS 2026</span>
+          <h3>Cyberactiviste</h3>
+          <p>Création et publication de visuels de sensibilisation aux violences basées sur le genre.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="credentials-block" id="credentials">
+      <span class="profile__eyebrow">DIPLÔMES &amp; CERTIFICATIONS</span>
+      <div class="credentials-rows">
+        <article class="cred-row"><span>LICENCE / 2022–2026</span><h3>Sciences informatiques et Mathématiques de la Cybersécurité</h3><p>Université numérique Cheikh Hamidou KANE</p></article>
+        <article class="cred-row"><span>BTS / 2022–2024</span><h3>Informatique Industrielle et Réseau</h3><p>CFPT Sénégal · Mention bien · 15,35/20</p></article>
+        <article class="cred-row"><span>CISCO / SEPT. 2026</span><h3>CCNA: Enterprise Networking, Security, and Automation</h3><p>Cisco</p></article>
+        <article class="cred-row"><span>DEVOPS / SEPT. 2025</span><h3>Getting Started with Azure DevOps Boards</h3><p>Coursera Project Network</p></article>
+        <article class="cred-row"><span>CYBER / AVRIL 2024</span><h3>Analyste en Cybersécurité</h3><p>FORCE-N Sénégal</p></article>
+        <article class="cred-row"><span>DATA / MARS 2024</span><h3>Data Analysis</h3><p>FORCE-N Sénégal</p></article>
+        <article class="cred-row"><span>DEV / JANV. 2024</span><h3>Développement Front-end &amp; Mobile</h3><p>FORCE-N Sénégal</p></article>
+        <article class="cred-row"><span>CISCO / DÉC. 2023</span><h3>Junior Cybersecurity Analyst · Network Defense · Endpoint Security</h3><p>Cisco</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll-driven Canvas Sequence (Interactive Lab) -->
   <section class="hero-track" id="sequence-chapter" aria-label="Traversée numérique interactive">
     <div class="hero-sequence">
       <div class="scene">
@@ -168,7 +251,7 @@
       <div class="hero-shade"></div>
       <div class="sequence-overlay">
         <div class="sequence-header">
-          <span class="chapter-index chapter-index--light">04 / PIPELINE &amp; CYBER-RÉSILIENCE</span>
+          <span class="immersion__tag">PIPELINE &amp; CYBER-RÉSILIENCE</span>
           <div class="sequence-status">
             <span id="chapter">01 / LE CODE</span>
             <div class="progress"><i id="progress"></i></div>
@@ -182,104 +265,39 @@
     </div>
   </section>
 
-  <!-- Parcours & Diplômes -->
-  <section class="journey" id="journey" aria-labelledby="journey-title">
-    <div class="journey__grid">
-      <div>
-        <span class="chapter-index">05 / PARCOURS</span>
-        <h2 id="journey-title">Apprendre. Créer.<br>Évoluer.</h2>
-        <p class="chapter__lead">Du réseau aux expériences digitales, chaque étape enrichit ma vision.</p>
-      </div>
-      <div class="timeline">
-        <article>
-          <span>01 / ORANGE DIGITAL CENTER · DEPUIS FÉV. 2026</span>
-          <h3>Développeur Web &amp; Mobile</h3>
-          <p>Contrat en alternance · Sonatel Academy · Dakar, sur site.</p>
-        </article>
-        <article>
-          <span>02 / INDÉPENDANT · JANV. 2024 – FÉV. 2026</span>
-          <h3>Développeur Web &amp; Mobile</h3>
-          <p>Plateforme clients-prestataires et EcoShop, de l’authentification aux interfaces React et React Native.</p>
-        </article>
-        <article>
-          <span>03 / VOLKENO · AOÛT – DÉC. 2025</span>
-          <h3>Développeur Full Stack</h3>
-          <p>Stage hybride · Participation au développement d’une application web de gestion de sondages.</p>
-        </article>
-        <article>
-          <span>04 / QUALISOLAIRE · FÉV. – JUIL. 2025</span>
-          <h3>Technicien en énergie solaire</h3>
-          <p>Contrat en alternance · Région de Dakar, sur site.</p>
-        </article>
-        <article>
-          <span>05 / PROJET FORENSIQUE · MAI 2025</span>
-          <h3>Investigation sur Metasploitable 2</h3>
-          <p>Simulation contrôlée, acquisition avec FTK Imager, analyses avec Volatility et Autopsy, puis rapport d’incident.</p>
-        </article>
-        <article>
-          <span>06 / WILDAF · JANV. – MARS 2026</span>
-          <h3>Cyberactiviste</h3>
-          <p>Création et publication de visuels de sensibilisation aux violences basées sur le genre.</p>
-        </article>
-      </div>
+  <!-- Contact: Sumi-e Night Horizon (Matching dad-5-contact.png) -->
+  <section class="contact-horizon" id="contact" aria-labelledby="contact-title">
+    <div class="horizon-mist" aria-hidden="true">
+      <div class="horizon-moon"></div>
+      <svg class="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path d="M0,210 Q280,145 560,200 T1120,170 L1440,205 L1440,320 L0,320 Z" fill="#181817" fill-opacity="0.7"/>
+        <path d="M0,250 Q380,210 760,245 T1440,230 L1440,320 L0,320 Z" fill="#111110"/>
+      </svg>
     </div>
 
-    <div class="credentials-wrap" id="credentials">
-      <div class="chapter-head">
-        <span class="chapter-index">06 / DIPLÔMES &amp; CERTIFICATIONS</span>
-        <h2>Des fondations solides.</h2>
+    <div class="contact-inner">
+      <h2 id="contact-title">Tout commence par<br>une conversation</h2>
+      <p>Un stage, un poste DevSecOps, une mission ou une idée ambitieuse.</p>
+      <div class="contact-actions">
+        <a class="rect-btn rect-btn--light" href="mailto:youssuf9900@gmail.com">YOUSSUF9900@GMAIL.COM ↗</a>
       </div>
-      <div class="credentials-grid">
-        <article class="credential-card"><span class="credential-type">LICENCE / CYBERSÉCURITÉ</span><h3>Sciences informatiques et Mathématiques de la Cybersécurité</h3><p>Université numérique Cheikh Hamidou KANE</p><p class="credential-date">2022 – 2026</p></article>
-        <article class="credential-card"><span class="credential-type">BTS / SYSTÈMES &amp; RÉSEAUX</span><h3>Informatique Industrielle et Réseau</h3><p>CFPT Sénégal</p><p class="credential-date">Octobre 2022 – juillet 2024 · Mention bien · 15,35/20</p></article>
-        <article class="credential-card"><span class="credential-type">CISCO / SEPT. 2026</span><h3>CCNA: Enterprise Networking, Security, and Automation</h3><p>Cisco</p></article>
-        <article class="credential-card"><span class="credential-type">DEVOPS / SEPT. 2025</span><h3>Getting Started with Azure DevOps Boards</h3><p>Coursera Project Network</p></article>
-        <article class="credential-card"><span class="credential-type">DATA / MARS 2024</span><h3>Data Analysis</h3><p>FORCE-N Sénégal</p></article>
-        <article class="credential-card"><span class="credential-type">CYBERSÉCURITÉ / AVRIL 2024</span><h3>Analyste en Cybersécurité</h3><p>FORCE-N Sénégal</p></article>
-        <article class="credential-card"><span class="credential-type">DÉVELOPPEMENT / JANV. 2024</span><h3>Développement Front-end</h3><p>FORCE-N Sénégal</p></article>
-        <article class="credential-card"><span class="credential-type">DÉVELOPPEMENT / JANV. 2024</span><h3>Développement mobile</h3><p>FORCE-N Sénégal</p></article>
-        <article class="credential-card"><span class="credential-type">CISCO / DÉC. 2023</span><h3>Junior Cybersecurity Analyst Career Path</h3><p>Cisco</p></article>
-        <article class="credential-card"><span class="credential-type">CISCO / DÉC. 2023</span><h3>Network Defense</h3><p>Cisco</p></article>
-        <article class="credential-card"><span class="credential-type">CISCO / DÉC. 2023</span><h3>Endpoint Security</h3><p>Cisco</p></article>
-        <article class="credential-card"><span class="credential-type">CISCO / DÉC. 2023</span><h3>Networking Devices and Initial Configuration</h3><p>Cisco</p></article>
+      <div class="contact-links">
+        <a href="tel:+221764735194">+221 76 473 51 94 ↗</a>
+        <a href="https://www.linkedin.com/in/youssou-sall-96a293276/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <span>Pikine, Dakar, Sénégal</span>
       </div>
-
-      <div class="cv-panel">
-        <div class="cv-symbol" aria-hidden="true">CV<span>↓</span></div>
-        <div class="cv-copy">
-          <span class="chapter-index chapter-index--light">MON PROFIL À EMPORTER</span>
-          <h3>Faisons connaissance.</h3>
-          <p>Mon parcours, mes compétences et mes expériences dans un seul document.</p>
-        </div>
-        <div class="cv-action">
-          <a class="ink-btn ink-btn--light" id="cv-download" aria-disabled="true" role="link" tabindex="0" aria-describedby="cv-status"><span>Télécharger mon CV ↓</span></a>
-          <span id="cv-status" role="status">Format PDF</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section class="contact" id="contact" aria-labelledby="contact-title">
-    <span class="chapter-index">07 / CONTACT</span>
-    <h2 class="contact__title" id="contact-title">Tout commence par<br>une conversation.</h2>
-    <p class="contact__sub">Un stage, un emploi, une mission ou une idée ambitieuse.</p>
-    <div class="contact__cta-row">
-      <a class="ink-btn ink-btn--lg" href="mailto:youssuf9900@gmail.com"><span>youssuf9900@gmail.com ↗</span></a>
-      <a class="contact-circle" href="mailto:youssuf9900@gmail.com" aria-label="Envoyer un email à Youssou">↗</a>
-    </div>
-    <div class="contact-links">
-      <a href="mailto:youssuf9900@gmail.com">Email — youssuf9900@gmail.com <span>↗</span></a>
-      <a href="tel:+221764735194">Téléphone — +221 76 473 51 94 <span>↗</span></a>
-      <a href="https://www.linkedin.com/in/youssou-sall-96a293276/" target="_blank" rel="noopener noreferrer">LinkedIn <span>↗</span></a>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <span>© <span id="year"></span> Youssou Sall — Dakar, Sénégal.</span>
-  <span>DEVSECOPS × WEB &amp; MOBILE × CYBERSÉCURITÉ</span>
-  <a href="#top">Haut de page ↑</a>
+  <span>© <span id="year"></span> Youssou Sall — DevSecOps &amp; Développement Web/Mobile.</span>
+  <div class="footer-links">
+    <a href="#erga">PROJETS</a>
+    <a href="#skills">EXPERTISES</a>
+    <a href="#profil">PROFIL</a>
+    <a href="#top">HAUT DE PAGE ↑</a>
+  </div>
 </footer>
 
 <dialog id="film-dialog">
