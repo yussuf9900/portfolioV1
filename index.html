@@ -1,320 +1,820 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#E4E4E2">
-<meta name="description" content="Youssou Sall — Ingénieur DevSecOps & Développeur Web/Mobile à Dakar. Architecture sécurisée, CI/CD, forensique et interfaces soignées.">
-<title>Youssou Sall — DevSecOps &amp; Développeur Créatif | YS</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23181817'/%3E%3Ctext x='11' y='43' font-size='28' fill='%23E4E4E2' font-family='sans-serif' font-weight='700'%3EYS%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="/style.css">
-<script type="module" src="/main.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F3F1EA">
+  <title>Youssou Sall — Développeur web &amp; mobile | Portfolio</title>
+  <meta name="description" content="Portfolio de Youssou Sall, développeur web et mobile à Dakar (React, TypeScript, Flutter, Laravel, Django, Spring Boot), avec un intérêt pour la sécurité et le déploiement.">
+  <meta name="author" content="Youssou Sall">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://portfoliov1-pied.vercel.app/">
+
+  <!-- Open Graph & partage -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Youssou Sall — Portfolio">
+  <meta property="og:title" content="Youssou Sall — Développeur web &amp; mobile">
+  <meta property="og:description" content="Je conçois des applications web et mobiles, avec un intérêt pour la sécurité et le déploiement. Projets : BokkPlay, Factura, e-Sénégal, Leeral, Easy Survey.">
+  <meta property="og:url" content="https://portfoliov1-pied.vercel.app/">
+  <meta property="og:image" content="https://portfoliov1-pied.vercel.app/media/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portfolio de Youssou Sall — Développeur web et mobile — Monogramme YS et parcours Code, Sécurité, Déploiement">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Youssou Sall — Développeur web &amp; mobile">
+  <meta name="twitter:description" content="Applications web et mobiles, sécurité et déploiement. Vitrine, catalogue filtrable et études de cas.">
+  <meta name="twitter:image" content="https://portfoliov1-pied.vercel.app/media/og-preview.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2316181C'/%3E%3Ctext x='11' y='43' font-size='27' fill='%23F3F1EA' font-family='sans-serif' font-weight='700'%3EYS%3C/text%3E%3Ccircle cx='52' cy='14' r='4' fill='%2300C4E8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    if (location.hash && location.hash !== '#top') {
+      document.documentElement.classList.add('direct-anchor');
+    }
+    if (
+      (navigator.connection && navigator.connection.saveData) ||
+      (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 2) ||
+      (window.innerWidth <= 767 && typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4) ||
+      (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2)
+    ) {
+      document.documentElement.classList.add('low-power');
+    }
+  </script>
+  <script type="module" src="/main.js"></script>
 </head>
 <body>
-<div class="grain" aria-hidden="true"></div>
-<a class="skip" href="#erga">Aller au contenu</a>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <a class="skip-link" href="#erga">Aller directement aux projets</a>
 
-<header class="site-header">
-  <a class="site-header__logo" href="#top" aria-label="Youssou Sall, accueil">
-    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect x="2" y="2" width="60" height="60" rx="12" fill="currentColor"/>
-      <path d="M16 20L24.5 33V44M33 20L24.5 33" stroke="#E4E4E2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M47 24C47 21.5 44.5 20 41.5 20C38.5 20 36.5 21.7 36.5 24C36.5 29 47.5 28 47.5 36C47.5 39.5 44.8 42 41.2 42C37.8 42 35.8 40 35.5 37.5" stroke="#E4E4E2" stroke-width="3.5" stroke-linecap="round"/>
-    </svg>
-  </a>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#top" aria-label="Youssou Sall — Retour en haut">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="38" height="38" rx="4" fill="currentColor"/>
+          <path d="M9.5 12.5L15 21V28.5M20.5 12.5L15 21" stroke="#F3F1EA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M29.8 15.2C29.8 13.5 28.2 12.5 26.2 12.5C24.2 12.5 22.8 13.6 22.8 15.2C22.8 18.6 30.2 18 30.2 23.4C30.2 25.8 28.4 27.6 26 27.6C23.8 27.6 22.4 26.3 22.2 24.7" stroke="#F3F1EA" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="33" cy="8.5" r="2.2" fill="#00C4E8"/>
+        </svg>
+      </span>
+      <span class="brand__name">Youssou Sall</span>
+    </a>
 
-  <nav class="site-header__nav" aria-label="Navigation principale">
-    <a href="#top">Accueil</a>
-    <a href="#erga">Projets</a>
-    <a href="#profil">Profil</a>
-    <a href="#skills">Expertises</a>
-    <a class="rect-btn rect-btn--sm" href="#contact">CONTACT</a>
-    <span class="lang-tag">SN / FR</span>
-  </nav>
-
-  <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
-    <svg class="burger__ink" viewBox="0 0 36 24" aria-hidden="true">
-      <path class="burger__stroke burger__stroke--a" d="M1 8C9 6.5 22 6.6 34.4 7.3Q35.6 7.4 35.6 8.3Q35.6 9.2 34.4 9.2C22 9.7 9 10 1.4 9.9Q.1 9.8.1 8.9Q.1 8.1 1 8Z"/>
-      <path class="burger__stroke burger__stroke--b" d="M12 15.6C19 14.8 26 14.9 34.5 15.4Q35.6 15.5 35.6 16.3Q35.6 17.1 34.5 17.1C26 17.6 19 17.6 12.2 17.4Q11 17.3 11 16.5Q11 15.7 12 15.6Z"/>
-    </svg>
-  </button>
-</header>
-
-<!-- Fullscreen Sumi-Ink Menu -->
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
-  <div class="menu__body">
-    <nav class="menu__nav" aria-label="Navigation mobile">
-      <a class="menu__link" href="#top"><span class="menu__num">01</span><span>Accueil</span></a>
-      <a class="menu__link" href="#erga"><span class="menu__num">02</span><span>Projets</span></a>
-      <a class="menu__link" href="#skills"><span class="menu__num">03</span><span>Expertises</span></a>
-      <a class="menu__link" href="#profil"><span class="menu__num">04</span><span>Profil &amp; CV</span></a>
-      <a class="menu__link" href="#journey"><span class="menu__num">05</span><span>Parcours</span></a>
-      <a class="menu__link" href="#contact"><span class="menu__num">06</span><span>Contact</span></a>
+    <nav class="site-nav" aria-label="Navigation principale">
+      <a href="#top">Accueil</a>
+      <a href="#erga">Projets</a>
+      <a href="#formation">Formation</a>
+      <a href="#profil">Profil</a>
+      <a href="#parcours">Parcours</a>
+      <a class="btn btn--primary btn--sm" href="#contact">Contact</a>
     </nav>
-    <div class="menu__foot">
-      <span>DAKAR, SÉNÉGAL · 14.75° N — 17.40° W</span>
-      <a href="mailto:youssuf9900@gmail.com">youssuf9900@gmail.com ↗</a>
+
+    <button class="burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Ouvrir le menu de navigation">
+      <span class="burger__lines" aria-hidden="true">
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation mobile" hidden>
+    <div class="mobile-menu__inner">
+      <nav class="mobile-menu__nav" aria-label="Liens de navigation mobile">
+        <a class="mobile-menu__link" href="#top"><span class="mobile-menu__num">01</span><span>Accueil</span></a>
+        <a class="mobile-menu__link" href="#erga"><span class="mobile-menu__num">02</span><span>Projets</span></a>
+        <a class="mobile-menu__link" href="#formation"><span class="mobile-menu__num">03</span><span>Formation</span></a>
+        <a class="mobile-menu__link" href="#profil"><span class="mobile-menu__num">04</span><span>Profil &amp; CV</span></a>
+        <a class="mobile-menu__link" href="#parcours"><span class="mobile-menu__num">05</span><span>Parcours</span></a>
+        <a class="mobile-menu__link" href="#contact"><span class="mobile-menu__num">06</span><span>Contact</span></a>
+      </nav>
+      <div class="mobile-menu__foot">
+        <span>Pikine, Dakar · Sénégal</span>
+        <a href="mailto:youssuf9900@gmail.com">youssuf9900@gmail.com ↗</a>
+      </div>
     </div>
   </div>
-</div>
 
-<main id="top">
-  <!-- D.A.D.-Inspired Sumi-e Hero with Giant Background Watermark -->
-  <section class="hero" aria-label="Présentation">
-    <div class="hero__watermark" aria-hidden="true">DEVSECOPS</div>
+  <main id="top">
+    <!-- ===================================================================
+         1. ACCUEIL — « LE SIGNAL »
+         Trois plans SVG/CSS : pistes fines, faisceaux de fibre, nœuds nets
+         =================================================================== -->
+    <section class="hero" aria-labelledby="hero-name">
+      <!-- Plan 1 (fond : pistes fines) & Plan 2 (cadrage : faisceaux de fibre) -->
+      <div class="signal-backdrop" aria-hidden="true">
+        <svg class="signal-backdrop__svg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Plan 1 : pistes de circuit très fines en périphérie (centre totalement dégagé) -->
+          <g class="plane-circuits" stroke="currentColor" stroke-width="0.9">
+            <!-- Haut gauche -->
+            <path d="M0 112 H152 L192 152 V244"/>
+            <path d="M0 138 H120 L146 164 V212"/>
+            <path d="M74 0 V74 L112 112"/>
+            <circle cx="192" cy="244" r="3"/>
+            <circle cx="146" cy="212" r="2.5"/>
 
-    <!-- Misty Sumi-e Layered SVG Mountains -->
-    <div class="sumi-landscape" aria-hidden="true">
-      <svg class="sumi-svg" viewBox="0 0 1440 540" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="mist-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#B8B7B2" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.05"/>
-          </linearGradient>
-          <linearGradient id="mist-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#9B9A94" stop-opacity="0.52"/>
-            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.1"/>
-          </linearGradient>
-          <linearGradient id="mist-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#767570" stop-opacity="0.42"/>
-            <stop offset="100%" stop-color="#E4E4E2" stop-opacity="0.95"/>
-          </linearGradient>
-        </defs>
-        <path d="M0,330 Q210,230 410,295 T840,245 T1220,285 L1440,220 L1440,540 L0,540 Z" fill="url(#mist-far)"/>
-        <path d="M0,380 Q180,260 390,340 T780,300 T1160,260 L1440,320 L1440,540 L0,540 Z" fill="url(#mist-mid)"/>
-        <path d="M0,430 Q260,360 520,420 T1040,375 T1440,410 L1440,540 L0,540 Z" fill="url(#mist-near)"/>
-      </svg>
-    </div>
+            <!-- Haut droite -->
+            <path d="M1440 124 H1238 L1196 166 V236"/>
+            <path d="M1352 0 V86 L1314 124"/>
+            <path d="M1440 176 H1292 L1264 204"/>
+            <circle cx="1196" cy="236" r="3"/>
+            <circle cx="1264" cy="204" r="2.5"/>
 
-    <div class="hero__inner">
-      <div class="hero__content">
-        <span class="hero__eyebrow">YOUSSOU SALL · DEVSECOPS &amp; DÉVELOPPEUR CRÉATIF</span>
-        <h1 class="hero__title">Code, sécurité<br>et résilience<br>by design</h1>
-        <p class="hero__desc">
-          Je conçois des applications web et mobiles avec rigueur et précision. De l’architecture CI/CD à l’investigation forensique, chaque interface est pensée pour durer.
-        </p>
-        <div class="hero__actions">
-          <a class="rect-btn" href="#erga">VOIR MES PROJETS ↗</a>
-          <a class="text-link" href="#profil">À propos de moi →</a>
-        </div>
+            <!-- Bas gauche -->
+            <path d="M0 742 H194 L236 700 H314"/>
+            <path d="M0 778 H152 L182 748"/>
+            <path d="M108 860 V796 L152 752"/>
+            <circle cx="314" cy="700" r="3"/>
+
+            <!-- Bas droite -->
+            <path d="M1440 732 H1184 L1144 772 V860"/>
+            <path d="M1440 764 H1252 L1214 802 H1144"/>
+            <circle cx="1184" cy="732" r="3"/>
+          </g>
+
+          <!-- Plan 2 : faisceaux de fibre optique qui cadrent l'écran -->
+          <g class="plane-fibers" stroke="currentColor" fill="none">
+            <!-- Faisceau supérieur gauche -->
+            <path d="M-40 248 C96 236, 152 150, 224 44 C244 14, 272 -8, 304 -20" stroke-width="1.25" opacity="0.24"/>
+            <path d="M-40 264 C104 252, 166 164, 240 54 C260 24, 288 2, 322 -14" stroke-width="0.95" opacity="0.16"/>
+            <path d="M-40 280 C112 268, 180 178, 256 64 C276 34, 306 12, 342 -6" stroke-width="0.8" opacity="0.11"/>
+
+            <!-- Faisceau bord droit et cadre inférieur -->
+            <path d="M1480 286 C1356 320, 1310 434, 1290 562 C1268 702, 1188 796, 1020 828 C896 852, 752 848, 620 864" stroke-width="1.35" opacity="0.24"/>
+            <path d="M1480 306 C1368 340, 1326 452, 1306 576 C1284 714, 1206 808, 1044 840 C928 862, 796 858, 672 872" stroke-width="1" opacity="0.16"/>
+            <path d="M1480 326 C1382 360, 1342 468, 1322 590 C1300 726, 1226 820, 1068 852" stroke-width="0.8" opacity="0.11"/>
+
+            <!-- Faisceau léger bas gauche pour équilibrer le cadre -->
+            <path d="M-40 618 C48 648, 92 722, 138 872" stroke-width="1.05" opacity="0.16"/>
+            <path d="M-40 640 C38 668, 78 738, 118 872" stroke-width="0.8" opacity="0.10"/>
+          </g>
+        </svg>
       </div>
 
-      <!-- Hanging Paper Tags (Signature d-a-d.gr detail) -->
-      <div class="hanging-tags" aria-hidden="true">
-        <div class="branch-line"></div>
-        <div class="tag-hang" style="--delay:0s; --h:128px;"><span>CI/CD &amp; DEVOPS</span></div>
-        <div class="tag-hang" style="--delay:0.4s; --h:104px;"><span>CYBERSÉCURITÉ</span></div>
-        <div class="tag-hang" style="--delay:0.8s; --h:136px;"><span>FORENSIQUE</span></div>
-        <div class="tag-hang" style="--delay:0.2s; --h:114px;"><span>WEB &amp; MOBILE</span></div>
-      </div>
-    </div>
+      <!-- Grand monogramme architectural YS -->
+      <div class="hero__monogram" aria-hidden="true">YS</div>
 
-    <div class="hero__controls">
-      <button type="button" id="sound" class="minimal-btn sound-toggle" aria-pressed="true">Son : prêt au clic <span aria-hidden="true">◉</span></button>
-      <button type="button" id="motion" class="minimal-btn" aria-pressed="false">Animations : actives <span>Ⅱ</span></button>
-    </div>
-  </section>
+      <div class="hero__shell">
+        <div class="hero__editorial">
+          <p class="hero__eyebrow">
+            <span class="signal-dot" aria-hidden="true"></span>
+            <span>Dakar, Sénégal · Web, mobile, sécurité &amp; déploiement</span>
+          </p>
 
-  <!-- Ink Brush Divider -->
-  <div class="ink-divider" aria-hidden="true"></div>
+          <h1 class="hero__name" id="hero-name">
+            Youssou Sall
+            <span class="hero__role">Développeur web &amp; mobile</span>
+          </h1>
 
-  <!-- Work / Projets -->
-  <section class="works" id="erga" aria-labelledby="works-title">
-    <div class="works__header">
-      <div>
-        <h2 class="section-title" id="works-title">Projets</h2>
-      </div>
-      <p class="works__intro">
-        Sur certains projets je conçois et j’architecture. Sur d’autres, je sécurise et j’optimise. Des univers différents, la même exigence.
-      </p>
-    </div>
+          <p class="hero__lead">
+            Je conçois des applications web et mobiles, avec un intérêt pour la sécurité et le déploiement.
+          </p>
 
-    <div class="works__list" id="project-grid"></div>
-
-    <div class="immersion">
-      <img src="/media/portal.webp" loading="lazy" alt="Portail électrique bleu dans une ville numérique futuriste">
-      <div class="immersion__content">
-        <span class="immersion__tag">BONUS LEVEL / UNIVERS CRÉATIF</span>
-        <h3>Au-delà de l’interface.</h3>
-        <button class="rect-btn rect-btn--light" id="open-film">EXPLORER L’IMMERSION ▷</button>
-      </div>
-      <span class="film-duration">FILM DIGITAL — 00:10</span>
-    </div>
-  </section>
-
-  <!-- Skills / Expertises (Exact d-a-d.gr 2-column hairline split) -->
-  <section class="skills" id="skills" aria-labelledby="skills-title">
-    <div class="skills__layout">
-      <div class="skills__sticky">
-        <h2 class="section-title" id="skills-title">Développer,<br>sécuriser<br>et opérer</h2>
-      </div>
-      <div class="skills__rows" id="skills-grid"></div>
-    </div>
-  </section>
-
-  <!-- Profile / À propos (Atmospheric Mist Wash + Portrait) -->
-  <section class="profile" id="profil" aria-labelledby="profile-title">
-    <div class="profile__wash" aria-hidden="true"></div>
-    <div class="profile__layout">
-      <div class="profile__text">
-        <span class="profile__eyebrow">YS SIGNIFIE DEV × SEC × OPS</span>
-        <h2 class="section-title" id="profile-title">Un artisan dans<br>le monde numérique</h2>
-        <p class="profile__lead">
-          J’aime quand une interface ne se contente pas de fonctionner, mais inspire confiance et donne envie d’explorer.
-        </p>
-        <p>
-          Je suis Youssou Sall, développeur web et mobile orienté DevSecOps basé à Dakar. Je conçois des sites et applications web et mobiles, avec une attention particulière à la sécurité, aux performances et à l’expérience utilisateur.
-        </p>
-        <p>
-          Titulaire d’un BTS en Informatique Industrielle et Réseau, je poursuis une licence en Sciences informatiques et Mathématiques de la Cybersécurité. L’investigation forensique (FTK Imager, Volatility, Autopsy), la défense réseau et l’automatisation guident ma manière de construire des systèmes robustes.
-        </p>
-        <div class="profile__actions">
-          <a class="rect-btn" id="cv-download" aria-disabled="true" role="link" tabindex="0" aria-describedby="cv-status">TÉLÉCHARGER MON CV ↓</a>
-          <span id="cv-status" class="cv-note" role="status">Format PDF</span>
-        </div>
-      </div>
-
-      <div class="profile__portrait">
-        <figure class="portrait-frame-dad">
-          <img src="/media/profile.jpeg" alt="Portrait de Youssou Sall, développeur DevSecOps, web et mobile" width="1920" height="2560" loading="lazy">
-          <figcaption>PIKINE, DAKAR · 14.75° N — 17.40° W</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Parcours & Certifications (Clean Hairline Rows) -->
-  <section class="journey" id="journey" aria-labelledby="journey-title">
-    <div class="skills__layout">
-      <div class="skills__sticky">
-        <span class="profile__eyebrow">PARCOURS &amp; EXPÉRIENCES</span>
-        <h2 class="section-title" id="journey-title">Apprendre.<br>Créer.<br>Évoluer.</h2>
-      </div>
-      <div class="timeline-rows">
-        <article class="row-item">
-          <span class="row-item__meta">01 / ORANGE DIGITAL CENTER · DEPUIS FÉV. 2026</span>
-          <h3>Développeur Web &amp; Mobile</h3>
-          <p>Contrat en alternance · Sonatel Academy · Dakar, sur site.</p>
-        </article>
-        <article class="row-item">
-          <span class="row-item__meta">02 / INDÉPENDANT · JANV. 2024 – FÉV. 2026</span>
-          <h3>Développeur Web &amp; Mobile</h3>
-          <p>Plateforme clients-prestataires et EcoShop, de l’authentification aux interfaces React et React Native.</p>
-        </article>
-        <article class="row-item">
-          <span class="row-item__meta">03 / VOLKENO · AOÛT – DÉC. 2025</span>
-          <h3>Développeur Full Stack</h3>
-          <p>Stage hybride · Participation au développement d’une application web de gestion de sondages.</p>
-        </article>
-        <article class="row-item">
-          <span class="row-item__meta">04 / QUALISOLAIRE · FÉV. – JUIL. 2025</span>
-          <h3>Technicien en énergie solaire</h3>
-          <p>Contrat en alternance · Région de Dakar, sur site.</p>
-        </article>
-        <article class="row-item">
-          <span class="row-item__meta">05 / PROJET FORENSIQUE · MAI 2025</span>
-          <h3>Investigation sur Metasploitable 2</h3>
-          <p>Simulation contrôlée, acquisition avec FTK Imager, analyses avec Volatility et Autopsy, puis rapport d’incident.</p>
-        </article>
-        <article class="row-item">
-          <span class="row-item__meta">06 / WILDAF · JANV. – MARS 2026</span>
-          <h3>Cyberactiviste</h3>
-          <p>Création et publication de visuels de sensibilisation aux violences basées sur le genre.</p>
-        </article>
-      </div>
-    </div>
-
-    <div class="credentials-block" id="credentials">
-      <span class="profile__eyebrow">DIPLÔMES &amp; CERTIFICATIONS</span>
-      <div class="credentials-rows">
-        <article class="cred-row"><span>LICENCE / 2022–2026</span><h3>Sciences informatiques et Mathématiques de la Cybersécurité</h3><p>Université numérique Cheikh Hamidou KANE</p></article>
-        <article class="cred-row"><span>BTS / 2022–2024</span><h3>Informatique Industrielle et Réseau</h3><p>CFPT Sénégal · Mention bien · 15,35/20</p></article>
-        <article class="cred-row"><span>CISCO / SEPT. 2026</span><h3>CCNA: Enterprise Networking, Security, and Automation</h3><p>Cisco</p></article>
-        <article class="cred-row"><span>DEVOPS / SEPT. 2025</span><h3>Getting Started with Azure DevOps Boards</h3><p>Coursera Project Network</p></article>
-        <article class="cred-row"><span>CYBER / AVRIL 2024</span><h3>Analyste en Cybersécurité</h3><p>FORCE-N Sénégal</p></article>
-        <article class="cred-row"><span>DATA / MARS 2024</span><h3>Data Analysis</h3><p>FORCE-N Sénégal</p></article>
-        <article class="cred-row"><span>DEV / JANV. 2024</span><h3>Développement Front-end &amp; Mobile</h3><p>FORCE-N Sénégal</p></article>
-        <article class="cred-row"><span>CISCO / DÉC. 2023</span><h3>Junior Cybersecurity Analyst · Network Defense · Endpoint Security</h3><p>Cisco</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Scroll-driven Canvas Sequence (Interactive Lab) -->
-  <section class="hero-track" id="sequence-chapter" aria-label="Traversée numérique interactive">
-    <div class="hero-sequence">
-      <div class="scene">
-        <canvas id="sequence" aria-label="Traversée d’un univers numérique : code, interfaces mobiles et cybersécurité"></canvas>
-      </div>
-      <div class="hero-shade"></div>
-      <div class="sequence-overlay">
-        <div class="sequence-header">
-          <span class="immersion__tag">PIPELINE &amp; CYBER-RÉSILIENCE</span>
-          <div class="sequence-status">
-            <span id="chapter">01 / LE CODE</span>
-            <div class="progress"><i id="progress"></i></div>
-            <span id="percent">00%</span>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#erga">Voir mes projets <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--secondary" id="hero-cv" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">
+              Télécharger mon CV <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
-        <div class="sequence-statement">
-          <h2>Code propre, défense active<br>&amp; déploiement continu.</h2>
+
+        <!-- Plan 3 (premier plan) : nœuds nets et impulsion cyan sur un seul câble -->
+        <aside class="signal-stage" aria-label="Parcours technique : Code, Sécurité, Déploiement">
+          <div class="signal-stage__head">
+            <span class="signal-stage__label">Le Signal · Chaîne de livraison</span>
+            <button type="button" class="signal-toggle" id="signal-motion-toggle" aria-pressed="false">
+              Signal : animé
+            </button>
+          </div>
+
+          <div class="signal-diagram">
+            <svg class="signal-diagram__svg" viewBox="0 0 360 332" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Impulsion cyan circulant sur un câble unique du nœud Code au nœud Déploiement en passant par Sécurité">
+              <defs>
+                <filter id="cyan-glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Repères techniques fins d'arrière-plan -->
+              <path d="M56 20 V312 M304 20 V312" stroke="currentColor" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="2 6"/>
+              <path d="M24 58 H336 M24 166 H336 M24 274 H336" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
+
+              <!-- Câble unique de référence (graphite) -->
+              <path
+                class="signal-cable-base"
+                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-opacity="0.28"
+              />
+
+              <!-- Tracé statique cyan (visible en mode fixe / reduced-motion / mobile éco) -->
+              <path
+                class="signal-cable-static"
+                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
+                stroke="#00C4E8"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                pathLength="100"
+              />
+
+              <!-- Impulsion cyan unique circulant de Code → Sécurité → Déploiement -->
+              <path
+                class="signal-cable-pulse"
+                d="M56 58 H118 L148 88 V166 H180 L210 196 V274 H304"
+                stroke="#00C4E8"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                pathLength="100"
+                filter="url(#cyan-glow)"
+              />
+
+              <!-- Nœud 1 : Code -->
+              <g class="signal-node signal-node--code" transform="translate(56 58)">
+                <circle class="signal-node__halo" r="15" stroke="#00C4E8" stroke-width="1.2"/>
+                <circle r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
+                <text x="18" y="-12" fill="currentColor" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">CODE</text>
+              </g>
+
+              <!-- Nœud 2 : Sécurité (sur le trajet) -->
+              <g class="signal-node signal-node--security" transform="translate(164 166)">
+                <circle class="signal-node__halo" r="17" stroke="#00C4E8" stroke-width="1.2"/>
+                <polygon points="0,-11 10,0 0,11 -10,0" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
+                <text x="20" y="-12" fill="#00667D" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">SÉCURITÉ</text>
+              </g>
+
+              <!-- Nœud 3 : Déploiement -->
+              <g class="signal-node signal-node--deploy" transform="translate(304 274)">
+                <circle class="signal-node__halo" r="15" stroke="#00C4E8" stroke-width="1.2"/>
+                <circle r="9" fill="#F3F1EA" stroke="currentColor" stroke-width="2"/>
+                <circle class="signal-node__core" r="3.6" fill="#00C4E8"/>
+                <text x="10" y="28" text-anchor="end" fill="currentColor" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="500" letter-spacing="1.2">DÉPLOIEMENT</text>
+              </g>
+            </svg>
+
+            <!-- Libellés HTML nets, lisibles sans JS et accessibles -->
+            <ol class="signal-nodes-list">
+              <li class="signal-node-caption signal-node-caption--1">
+                <span class="signal-node-caption__idx">01</span>
+                <strong>Code</strong>
+                <small>Web &amp; mobile</small>
+              </li>
+              <li class="signal-node-caption signal-node-caption--2">
+                <span class="signal-node-caption__idx">02</span>
+                <strong>Sécurité</strong>
+                <small>Validation &amp; accès</small>
+              </li>
+              <li class="signal-node-caption signal-node-caption--3">
+                <span class="signal-node-caption__idx">03</span>
+                <strong>Déploiement</strong>
+                <small>Docker &amp; CI/CD</small>
+              </li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. PROJETS — VITRINE PUIS CATALOGUE FILTRABLE & FORMATION
+         =================================================================== -->
+    <section class="section works" id="erga" aria-labelledby="works-title">
+      <div class="container">
+        <header class="section-head">
+          <div>
+            <span class="eyebrow">01 / Travaux sélectionnés</span>
+            <h2 class="section-title" id="works-title">Projets</h2>
+          </div>
+          <p class="section-intro">
+            Quatre projets en vitrine avec leurs accès vérifiés, suivis du catalogue complet filtrable par langage et framework, puis des modules de formation documentés.
+          </p>
+        </header>
+
+        <!-- 2A. VITRINE (pré-rendue en HTML sémantique pour lecture sans JS / SEO) -->
+        <div class="vitrine" id="vitrine-list" aria-label="Projets en vitrine">
+          <!-- 01 BokkPlay -->
+          <article class="showcase-card" data-project-id="bokkplay">
+            <div class="showcase-card__media">
+              <img
+                src="/media/projects/bokkplay.webp"
+                width="1200"
+                height="750"
+                loading="lazy"
+                decoding="async"
+                alt="Interface d’accueil de BokkPlay, plateforme de jeux multijoueurs temps réel"
+              >
+            </div>
+            <div class="showcase-card__body">
+              <div class="card-meta-top">
+                <span class="card-index">01 · Vitrine</span>
+                <span class="badge badge--context">Personnel</span>
+                <span class="badge badge--arch">Client / Serveur temps réel</span>
+              </div>
+              <h3 class="showcase-card__title">BokkPlay</h3>
+              <p class="showcase-card__subtitle">Jeu multijoueur temps réel · Teranga Neo-Arcade</p>
+              <p class="showcase-card__summary">
+                Plateforme de jeux sociaux multijoueurs temps réel réunissant dix mini-jeux, un mode Party Mix, des missions secrètes et des salons synchronisés sur mobile comme sur grand écran.
+              </p>
+              <p class="showcase-card__role">
+                <span>Rôle :</span> Développement front-end React/TypeScript et back-end Java/Spring Boot temps réel.
+              </p>
+              <ul class="tag-list" aria-label="Technologies utilisées">
+                <li class="tag tag--lang">TypeScript</li>
+                <li class="tag tag--lang">Java</li>
+                <li class="tag tag--fw">React</li>
+                <li class="tag tag--fw">Spring Boot</li>
+                <li class="tag">Temps réel</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn--primary btn--sm" href="https://bokkplay.onrender.com/" target="_blank" rel="noopener noreferrer">Voir la démo ↗</a>
+                <button type="button" class="btn btn--ghost btn--sm" data-open-case="bokkplay">Lire l’étude de cas</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 Factura -->
+          <article class="showcase-card showcase-card--reverse" data-project-id="factura">
+            <div class="showcase-card__media">
+              <img
+                src="/media/projects/factura.webp"
+                width="1200"
+                height="750"
+                loading="lazy"
+                decoding="async"
+                alt="Site de présentation de l’application mobile de facturation hors ligne Factura"
+              >
+            </div>
+            <div class="showcase-card__body">
+              <div class="card-meta-top">
+                <span class="card-index">02 · Vitrine</span>
+                <span class="badge badge--context">Personnel</span>
+                <span class="badge badge--arch">Hors ligne · Base SQLite locale</span>
+              </div>
+              <h3 class="showcase-card__title">Factura</h3>
+              <p class="showcase-card__subtitle">Facturation mobile hors ligne · F CFA</p>
+              <p class="showcase-card__summary">
+                Application mobile Flutter et SQLite pour gérer un catalogue produits avec photos, éditer des factures PDF A4 ou PNG et conserver ses sauvegardes en local, sans compte ni connexion.
+              </p>
+              <p class="showcase-card__role">
+                <span>Rôle :</span> Conception, développement mobile Flutter/SQLite, publication APK hors stores et portail de présentation.
+              </p>
+              <ul class="tag-list" aria-label="Technologies utilisées">
+                <li class="tag tag--lang">Dart</li>
+                <li class="tag tag--fw">Flutter</li>
+                <li class="tag">SQLite</li>
+                <li class="tag">Export PDF / PNG</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn--primary btn--sm" href="https://factura-web-mu.vercel.app/" target="_blank" rel="noopener noreferrer">Voir la présentation ↗</a>
+                <a class="btn btn--secondary btn--sm" href="https://github.com/yussuf9900/Factura/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">APK Android (v1.0.0) ↗</a>
+                <a class="btn btn--ghost btn--sm" href="https://github.com/yussuf9900/Factura" target="_blank" rel="noopener noreferrer">Code source ↗</a>
+                <button type="button" class="btn btn--ghost btn--sm" data-open-case="factura">Lire l’étude de cas</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 03 e-Sénégal -->
+          <article class="showcase-card" data-project-id="e-senegal">
+            <div class="showcase-card__media">
+              <img
+                src="/media/projects/e-senegal.webp"
+                width="1200"
+                height="750"
+                loading="lazy"
+                decoding="async"
+                alt="Page d’accueil du portail de démarches administratives e-Sénégal"
+              >
+            </div>
+            <div class="showcase-card__body">
+              <div class="card-meta-top">
+                <span class="card-index">03 · Vitrine</span>
+                <span class="badge badge--context">Équipe</span>
+                <span class="badge badge--arch">MVC · Conteneurisé</span>
+              </div>
+              <h3 class="showcase-card__title">e-Sénégal</h3>
+              <p class="showcase-card__subtitle">Portail numérique de démarches publiques</p>
+              <p class="showcase-card__summary">
+                Projet d’équipe inspiré du guichet public sénégalais : catalogue de démarches (état civil, identité, entreprise, transport), suivi de dossiers et livraison conteneurisée.
+              </p>
+              <p class="showcase-card__role">
+                <span>Rôle :</span> Développement Laravel, conteneurisation Docker et intégration GitLab CI/CD au sein de l’équipe.
+              </p>
+              <ul class="tag-list" aria-label="Technologies utilisées">
+                <li class="tag tag--lang">PHP</li>
+                <li class="tag tag--fw">Laravel</li>
+                <li class="tag">Docker</li>
+                <li class="tag">GitLab CI/CD</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn--primary btn--sm" href="https://e-senegal-2.onrender.com/" target="_blank" rel="noopener noreferrer">Voir la démo ↗</a>
+                <button type="button" class="btn btn--ghost btn--sm" data-open-case="e-senegal">Lire l’étude de cas</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04 Leeral -->
+          <article class="showcase-card showcase-card--reverse" data-project-id="leeral">
+            <div class="showcase-card__media">
+              <img
+                src="/media/projects/leeral.webp"
+                width="1200"
+                height="750"
+                loading="lazy"
+                decoding="async"
+                alt="Écran d’accueil de l’application Leeral de suivi eau et électricité"
+              >
+            </div>
+            <div class="showcase-card__body">
+              <div class="card-meta-top">
+                <span class="card-index">04 · Vitrine</span>
+                <span class="badge badge--context">Personnel</span>
+                <span class="badge badge--access">Connexion requise</span>
+                <span class="badge badge--arch">Client React / API Node.js</span>
+              </div>
+              <h3 class="showcase-card__title">Leeral</h3>
+              <p class="showcase-card__subtitle">Suivi eau &amp; électricité · Senelec &amp; Sen’Eau</p>
+              <p class="showcase-card__summary">
+                Application React et Node.js de suivi budgétaire et d’estimation de factures d’électricité (Senelec / Woyofal) et d’eau (Sen’Eau), avec enregistrement de compteurs et alertes. Distincte du calculateur JavaScript natif du même nom.
+              </p>
+              <p class="showcase-card__role">
+                <span>Rôle :</span> Conception et développement full-stack React et Node.js.
+              </p>
+              <ul class="tag-list" aria-label="Technologies utilisées">
+                <li class="tag tag--lang">JavaScript</li>
+                <li class="tag tag--fw">React</li>
+                <li class="tag tag--fw">Node.js</li>
+                <li class="tag">Sessions &amp; Auth</li>
+              </ul>
+              <div class="card-actions">
+                <a class="btn btn--primary btn--sm" href="https://leeralapp.onrender.com/" target="_blank" rel="noopener noreferrer">Voir la démo (connexion requise) ↗</a>
+                <button type="button" class="btn btn--ghost btn--sm" data-open-case="leeral">Lire l’étude de cas</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 2B. CATALOGUE FILTRABLE -->
+        <div class="catalog" id="catalogue" aria-labelledby="catalog-title">
+          <div class="subsection-head">
+            <div>
+              <span class="eyebrow">02 / Catalogue complet</span>
+              <h3 class="subsection-title" id="catalog-title">Filtrer par langage et framework</h3>
+            </div>
+            <p class="subsection-note">
+              Les options ci-dessous sont générées automatiquement à partir des fiches vérifiées. L’architecture (MVC, modulaire, en couches…) figure sur chaque fiche comme étiquette distincte.
+            </p>
+          </div>
+
+          <div class="filter-panel" aria-label="Filtres du catalogue de projets">
+            <div class="filter-group">
+              <span class="filter-group__label" id="filter-lang-label">Langage</span>
+              <div class="filter-pills" id="filter-languages" role="group" aria-labelledby="filter-lang-label"></div>
+            </div>
+
+            <div class="filter-group">
+              <span class="filter-group__label" id="filter-fw-label">Framework / bibliothèque</span>
+              <div class="filter-pills" id="filter-frameworks" role="group" aria-labelledby="filter-fw-label"></div>
+            </div>
+
+            <div class="filter-bar">
+              <p class="filter-count" id="catalog-count" aria-live="polite"></p>
+              <button type="button" class="btn btn--ghost btn--sm" id="filter-reset" hidden>
+                Réinitialiser les filtres
+              </button>
+            </div>
+          </div>
+
+          <div class="catalog-grid" id="catalog-grid">
+            <noscript>
+              <p class="noscript-note">
+                Activez JavaScript pour utiliser les filtres combinés du catalogue. Les projets phares restent accessibles ci-dessus, ainsi que mes dépôts publics sur
+                <a href="https://github.com/yussuf9900" target="_blank" rel="noopener noreferrer">GitHub (yussuf9900)</a>.
+              </p>
+            </noscript>
+          </div>
+
+          <div class="empty-state" id="catalog-empty" role="status" hidden>
+            <p class="empty-state__title" id="catalog-empty-text">Aucun projet ne correspond à cette combinaison de filtres.</p>
+            <p class="empty-state__hint">Essayez de revenir sur « Tous » pour l’un des deux critères ou réinitialisez la sélection.</p>
+            <button type="button" class="btn btn--primary btn--sm" id="catalog-empty-reset">Réinitialiser les filtres</button>
+          </div>
+        </div>
+
+        <!-- 2C. REGROUPEMENT FORMATION -->
+        <div class="formation-section" id="formation" aria-labelledby="formation-title">
+          <div class="subsection-head">
+            <div>
+              <span class="eyebrow">03 / Formation · Sonatel Academy &amp; fondamentaux</span>
+              <h3 class="subsection-title" id="formation-title">Modules documentés</h3>
+            </div>
+            <p class="subsection-note">
+              Travaux regroupés par module réel (HTML/CSS, JavaScript natif, PHP procédural, PHP orienté objet, Node.js &amp; TypeScript), chacun rattaché à sa fiche source et son dépôt vérifié.
+            </p>
+          </div>
+
+          <div class="formation-grid" id="formation-grid"></div>
+        </div>
+
+        <!-- 2D. BONUS IMMERSIF DÉCLENCHÉ AU CLIC (APRÈS LES PROJETS) -->
+        <aside class="bonus-film" aria-label="Séquence visuelle bonus">
+          <img
+            src="/media/portal.webp"
+            width="1280"
+            height="720"
+            loading="lazy"
+            decoding="async"
+            alt="Aperçu de la séquence visuelle bonus : portail numérique cyan"
+          >
+          <div class="bonus-film__content">
+            <span class="eyebrow eyebrow--light">Bonus · Déclenché au clic</span>
+            <h3>Séquence visuelle d’archive</h3>
+            <p>Court montage numérique (00:10) issu de la première version du portfolio, conservé en lecture manuelle uniquement.</p>
+            <button type="button" class="btn btn--light btn--sm" id="open-film">Lire la séquence (00:10) ▷</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. PROFIL & SAVOIR-FAIRE
+         =================================================================== -->
+    <section class="section profile" id="profil" aria-labelledby="profile-title">
+      <div class="container">
+        <div class="profile__grid">
+          <div class="profile__content">
+            <span class="eyebrow">04 / Profil</span>
+            <h2 class="section-title" id="profile-title">Concevoir, fiabiliser, livrer</h2>
+            <p class="profile__lead">
+              Développeur web et mobile basé à Dakar, je construis des applications claires et maintenables, de l’interface jusqu’au déploiement.
+            </p>
+            <p>
+              J’ai achevé ma formation de développeur web et mobile à la Sonatel Academy (Orange Digital Center), en parallèle d’une activité indépendante engagée depuis juin 2024 et d’un stage Full Stack chez Volkeno sur l’application Easy Survey (travail principal sur le back-end Django et contribution aux interfaces React / Redux).
+            </p>
+            <p>
+              Titulaire d’un BTS en Informatique Industrielle et Réseau (CFPT Sénégal-Japon, mention bien) et étudiant en Licence Sciences informatiques et Mathématiques de la Cybersécurité à l’UN-CHK, j’accorde une attention particulière à la sécurité applicative, aux réseaux et à la mise en production (Docker, GitLab CI/CD).
+            </p>
+
+            <div class="profile__actions">
+              <a class="btn btn--primary" id="cv-download" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">
+                Télécharger mon CV (PDF) ↓
+              </a>
+              <a class="btn btn--ghost" href="https://github.com/yussuf9900" target="_blank" rel="noopener noreferrer">
+                GitHub · yussuf9900 ↗
+              </a>
+            </div>
+            <p class="cv-meta" id="cv-status">Document PDF disponible · CV-Youssou-Sall.pdf</p>
+          </div>
+
+          <figure class="profile__figure">
+            <picture>
+              <source srcset="/media/profile.webp" type="image/webp">
+              <img
+                src="/media/profile.jpeg"
+                width="960"
+                height="1280"
+                loading="lazy"
+                decoding="async"
+                alt="Portrait de Youssou Sall, développeur web et mobile"
+              >
+            </picture>
+            <figcaption>
+              <span>Youssou Sall</span>
+              <span>Pikine, Dakar · Sénégal</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Domaines techniques -->
+        <div class="skills-block" id="expertises" aria-labelledby="skills-title">
+          <div class="subsection-head">
+            <div>
+              <span class="eyebrow">05 / Compétences</span>
+              <h3 class="subsection-title" id="skills-title">Domaines d’intervention</h3>
+            </div>
+          </div>
+
+          <div class="skills-grid">
+            <article class="skill-card">
+              <span class="skill-card__num">01</span>
+              <h4>Front-end &amp; interfaces</h4>
+              <p>HTML5, CSS3, JavaScript, TypeScript, React, Redux, Next.js, Angular, Vite, Figma.</p>
+            </article>
+            <article class="skill-card">
+              <span class="skill-card__num">02</span>
+              <h4>Back-end &amp; bases de données</h4>
+              <p>Node.js, Express, Laravel, Django, Java / Spring Boot, PHP POO, API REST / GraphQL, PostgreSQL, MySQL, SQLite, MongoDB.</p>
+            </article>
+            <article class="skill-card">
+              <span class="skill-card__num">03</span>
+              <h4>Mobile &amp; mode hors ligne</h4>
+              <p>Flutter (Dart), React Native, stockage local SQLite, génération PDF/PNG, applications PWA.</p>
+            </article>
+            <article class="skill-card">
+              <span class="skill-card__num">04</span>
+              <h4>Sécurité &amp; déploiement</h4>
+              <p>Docker, GitLab CI/CD, Git / GitHub, réseaux (CCNA), forensique (FTK Imager, Volatility, Autopsy), authentification sécurisée.</p>
+            </article>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Contact: Sumi-e Night Horizon (Matching dad-5-contact.png) -->
-  <section class="contact-horizon" id="contact" aria-labelledby="contact-title">
-    <div class="horizon-mist" aria-hidden="true">
-      <div class="horizon-moon"></div>
-      <svg class="horizon-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
-        <path d="M0,210 Q280,145 560,200 T1120,170 L1440,205 L1440,320 L0,320 Z" fill="#181817" fill-opacity="0.7"/>
-        <path d="M0,250 Q380,210 760,245 T1440,230 L1440,320 L0,320 Z" fill="#111110"/>
-      </svg>
-    </div>
+    <!-- ===================================================================
+         4. PARCOURS & DIPLÔMES (Sonatel Academy → Indépendant → Volkeno)
+         =================================================================== -->
+    <section class="section journey" id="parcours" aria-labelledby="journey-title">
+      <div class="container">
+        <div class="journey__layout">
+          <div class="journey__sticky">
+            <span class="eyebrow">06 / Parcours</span>
+            <h2 class="section-title" id="journey-title">Expériences &amp; formation</h2>
+            <p class="journey__note">
+              Parcours aligné sur les réalisations vérifiées : formation Sonatel Academy achevée, activité indépendante et stage produit chez Volkeno.
+            </p>
+          </div>
 
-    <div class="contact-inner">
-      <h2 id="contact-title">Tout commence par<br>une conversation</h2>
-      <p>Un stage, un poste DevSecOps, une mission ou une idée ambitieuse.</p>
-      <div class="contact-actions">
-        <a class="rect-btn rect-btn--light" href="mailto:youssuf9900@gmail.com">YOUSSUF9900@GMAIL.COM ↗</a>
+          <div class="journey__content">
+            <ol class="timeline" aria-label="Expériences principales">
+              <li class="timeline__item timeline__item--featured">
+                <div class="timeline__meta">
+                  <span>01 · Sonatel Academy — Orange Digital Center</span>
+                  <span>Formation terminée · Dakar</span>
+                </div>
+                <h3>Formation Développeur Web &amp; Mobile</h3>
+                <p>
+                  Parcours intensif démarré en février 2026 et désormais terminé : consolidation des fondamentaux (HTML/CSS, JavaScript natif, PHP procédural et orienté objet) puis réalisation d’applications web et mobiles (dont Clash of Titans, architectures en couches et projets d’équipe).
+                </p>
+              </li>
+
+              <li class="timeline__item timeline__item--featured">
+                <div class="timeline__meta">
+                  <span>02 · Activité indépendante</span>
+                  <span>Depuis juin 2024 · Dakar</span>
+                </div>
+                <h3>Développeur Web &amp; Mobile</h3>
+                <p>
+                  Conception et développement d’applications web et mobiles : Factura (facturation hors ligne Flutter/SQLite), galerie MD’art avec administration sécurisée, plateforme Clients × Prestataires (PHP, MySQL, WebSocket, JavaScript), EcoShop (React) et Ciné-Critique.
+                </p>
+              </li>
+
+              <li class="timeline__item timeline__item--featured">
+                <div class="timeline__meta">
+                  <span>03 · Volkeno</span>
+                  <span>Sept. – déc. 2025 · Mode hybride</span>
+                </div>
+                <h3>Développeur Full Stack (Stage) — Easy Survey</h3>
+                <p>
+                  Participation au développement de l’application web de gestion de sondages Easy Survey, avec un travail principal sur le back-end Django (modélisation, logique métier et API) et une contribution aux interfaces front-end React / Redux.
+                </p>
+              </li>
+            </ol>
+
+            <div class="secondary-exp">
+              <h3 class="mini-heading">Autres expériences &amp; travaux terrain</h3>
+              <ul class="compact-list">
+                <li>
+                  <strong>Projet forensique · Metasploitable 2</strong>
+                  <span>Mai 2025 · Simulation contrôlée, acquisition FTK Imager, analyses Volatility et Autopsy, rapport d’incident.</span>
+                </li>
+                <li>
+                  <strong>Qualisolaire · Technicien en énergie solaire (alternance)</strong>
+                  <span>Fév. – juil. 2025 · Région de Dakar, sur site.</span>
+                </li>
+                <li>
+                  <strong>Wildaf · Cyberactiviste</strong>
+                  <span>Janv. – mars 2026 · Création et publication de visuels de sensibilisation aux violences basées sur le genre (VBG).</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="credentials" id="diplomes" aria-labelledby="credentials-title">
+          <div class="subsection-head">
+            <div>
+              <span class="eyebrow">07 / Diplômes &amp; certifications</span>
+              <h3 class="subsection-title" id="credentials-title">Formation académique et certifications</h3>
+            </div>
+          </div>
+
+          <div class="credentials-grid">
+            <article class="cred-card">
+              <span class="cred-card__meta">Licence · Depuis juin 2023</span>
+              <h4>Sciences informatiques et Mathématiques de la Cybersécurité</h4>
+              <p>Université numérique Cheikh Hamidou KANE (UN-CHK), en ligne</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">BTS · Oct. 2022 – août 2024</span>
+              <h4>Informatique Industrielle et Réseau</h4>
+              <p>CFPT Sénégal-Japon · Mention bien (6e du centre, moyenne 15,35/20)</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">Baccalauréat · Oct. 2021 – juil. 2022</span>
+              <h4>Baccalauréat</h4>
+              <p>Lycée Seydina Limamoulaye, Guédiawaye</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">Mobile · Oct. – nov. 2025</span>
+              <h4>Certificat Développement mobile</h4>
+              <p>Organisation internationale de la Francophonie (OIF), en ligne</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">Cisco · Réseaux &amp; sécurité</span>
+              <h4>CCNA : Enterprise Networking, Security, and Automation</h4>
+              <p>Cisco · complété par Junior Cybersecurity Analyst, Network Defense &amp; Endpoint Security</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">FORCE-N · 2023 – 2024</span>
+              <h4>Développement Web &amp; Mobile · Data Analysis · Analyste Cybersécurité</h4>
+              <p>FORCE-N Sénégal, en ligne</p>
+            </article>
+            <article class="cred-card">
+              <span class="cred-card__meta">DevOps · Sept. 2025</span>
+              <h4>Getting Started with Azure DevOps Boards</h4>
+              <p>Coursera Project Network</p>
+            </article>
+          </div>
+        </div>
       </div>
-      <div class="contact-links">
-        <a href="tel:+221764735194">+221 76 473 51 94 ↗</a>
-        <a href="https://www.linkedin.com/in/youssou-sall-96a293276/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        <span>Pikine, Dakar, Sénégal</span>
+    </section>
+
+    <!-- ===================================================================
+         5. CONTACT
+         =================================================================== -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__grid-bg" aria-hidden="true"></div>
+      <div class="container contact__inner">
+        <span class="eyebrow eyebrow--light">Contact · Pikine, Dakar</span>
+        <h2 class="contact__title" id="contact-title">Discutons de votre projet<br>ou d’une opportunité</h2>
+        <p class="contact__desc">
+          Disponible pour un poste de développeur web &amp; mobile, une mission freelance ou un échange technique.
+        </p>
+
+        <div class="contact__actions">
+          <a class="btn btn--light" href="mailto:youssuf9900@gmail.com">youssuf9900@gmail.com ↗</a>
+          <a class="btn btn--dark-outline" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">Télécharger mon CV (PDF) ↓</a>
+        </div>
+
+        <ul class="contact__links">
+          <li><a href="tel:+221764735194">+221 76 473 51 94</a></li>
+          <li><a href="https://github.com/yussuf9900" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="https://www.linkedin.com/in/youssou-sall-96a293276/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+          <li><span>Pikine, Dakar, Sénégal</span></li>
+        </ul>
       </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <span>© <span id="year">2026</span> Youssou Sall — Développeur web &amp; mobile.</span>
+      <nav class="footer-links" aria-label="Navigation pied de page">
+        <a href="#erga">Projets</a>
+        <a href="#formation">Formation</a>
+        <a href="#profil">Profil</a>
+        <a href="#parcours">Parcours</a>
+        <a href="#top">Haut de page ↑</a>
+      </nav>
     </div>
-  </section>
-</main>
+  </footer>
 
-<footer class="site-footer">
-  <span>© <span id="year"></span> Youssou Sall — DevSecOps &amp; Développement Web/Mobile.</span>
-  <div class="footer-links">
-    <a href="#erga">PROJETS</a>
-    <a href="#skills">EXPERTISES</a>
-    <a href="#profil">PROFIL</a>
-    <a href="#top">HAUT DE PAGE ↑</a>
-  </div>
-</footer>
+  <!-- Modale vidéo bonus (chargement uniquement au clic) -->
+  <dialog class="modal modal--film" id="film-dialog" aria-label="Séquence visuelle bonus">
+    <button type="button" class="modal__close" aria-label="Fermer la vidéo">×</button>
+    <video controls playsinline preload="none" poster="/media/portal.webp">
+      <source src="/media/immersion.mp4" type="video/mp4">
+    </video>
+  </dialog>
 
-<dialog id="film-dialog">
-  <button class="close" aria-label="Fermer la vidéo">×</button>
-  <video controls playsinline preload="none" poster="/media/portal.webp">
-    <source src="/media/immersion.mp4" type="video/mp4">
-  </video>
-</dialog>
+  <!-- Modale étude de cas unique -->
+  <dialog class="modal modal--case" id="project-dialog" aria-labelledby="project-dialog-title">
+    <button type="button" class="modal__close" aria-label="Fermer l’étude de cas">×</button>
+    <div class="modal__meta-top" id="project-dialog-badges"></div>
+    <h2 class="modal__title" id="project-dialog-title"></h2>
+    <p class="modal__subtitle" id="project-dialog-subtitle"></p>
 
-<dialog id="project-dialog" aria-labelledby="project-dialog-title">
-  <button class="close" aria-label="Fermer l’étude de cas">×</button>
-  <span class="detail-tags" id="project-dialog-tags"></span>
-  <h2 id="project-dialog-title"></h2>
-  <p class="detail-category" id="project-dialog-category"></p>
-  <p class="detail-body" id="project-dialog-detail"></p>
-  <div class="detail-meta" id="project-dialog-meta"></div>
-  <div class="detail-actions" id="project-dialog-actions"></div>
-</dialog>
+    <div class="modal__visual" id="project-dialog-visual" hidden></div>
+
+    <p class="modal__role" id="project-dialog-role"></p>
+    <p class="modal__body" id="project-dialog-overview"></p>
+
+    <ul class="modal__highlights" id="project-dialog-highlights"></ul>
+
+    <div class="modal__stack" id="project-dialog-stack"></div>
+    <div class="modal__actions" id="project-dialog-actions"></div>
+  </dialog>
 </body>
 </html>
