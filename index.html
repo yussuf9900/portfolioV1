@@ -38,10 +38,14 @@
       const hasHash = Boolean(location.hash && location.hash !== '#top');
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem('ys_intro_seen') === '1';
+      } catch {}
       if (hasHash) root.classList.add('direct-anchor');
       if (saveData) root.classList.add('save-data');
-      if (!hasHash && !reduced && !saveData) {
-        root.classList.add('intro-active');
+      if (!hasHash && !reduced && !saveData && !seen) {
+        root.classList.add('splash-active');
       }
     })();
   </script>
@@ -49,6 +53,55 @@
 </head>
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Écran d’introduction plein écran (1×/session, jamais sur #erga ni reduced-motion) -->
+  <div class="intro-splash" id="intro-splash" role="region" aria-label="Séquence d’ouverture Youssou Sall">
+    <div class="intro-splash__grid" aria-hidden="true"></div>
+    <div class="intro-splash__stage">
+      <svg class="intro-splash__svg" viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Repères d’architecture très fins -->
+        <path d="M0 152 H146 M494 152 H640" stroke="currentColor" stroke-width="1" stroke-opacity="0.14"/>
+        <circle cx="146" cy="152" r="3" fill="#F3F1EA" stroke="currentColor" stroke-opacity="0.22"/>
+        <circle cx="494" cy="152" r="3" fill="#F3F1EA" stroke="currentColor" stroke-opacity="0.22"/>
+
+        <!-- Guides fins du monogramme YS -->
+        <g stroke="currentColor" stroke-width="1.5" stroke-opacity="0.14" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M168 62 L238 156 L308 62 M238 156 V242"/>
+          <path d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212"/>
+        </g>
+
+        <!-- Corps graphite du monogramme YS (se cristallise derrière la fibre lumineuse) -->
+        <g class="splash-ink" stroke="currentColor" stroke-width="14" stroke-linecap="square" stroke-linejoin="round">
+          <path class="splash-ink__y1" d="M168 62 L238 156 V242" pathLength="100"/>
+          <path class="splash-ink__y2" d="M308 62 L238 156" pathLength="100"/>
+          <path class="splash-ink__s" d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212" pathLength="100"/>
+        </g>
+
+        <!-- Fibre lumineuse cyan électrique qui trace le monogramme YS -->
+        <g class="splash-fiber" stroke="#00C4E8" stroke-linecap="round" stroke-linejoin="round">
+          <path class="splash-fiber__leadin" d="M0 152 H146 L168 62" stroke-width="2.6" pathLength="100"/>
+          <path class="splash-fiber__y1" d="M168 62 L238 156 V242" stroke-width="4" pathLength="100"/>
+          <path class="splash-fiber__y2" d="M308 62 L238 156" stroke-width="4" pathLength="100"/>
+          <path class="splash-fiber__s" d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212" stroke-width="4" pathLength="100"/>
+          <path class="splash-fiber__leadout" d="M494 152 L640 152.1" stroke-width="2.6" pathLength="100"/>
+        </g>
+
+        <!-- Point d’impulsion cyan signature -->
+        <circle class="splash-dot" cx="494" cy="70" r="6" fill="#00C4E8"/>
+      </svg>
+
+      <p class="intro-splash__caption">
+        <span>Youssou Sall</span>
+        <span aria-hidden="true">·</span>
+        <span>Développeur web &amp; mobile</span>
+      </p>
+    </div>
+
+    <button type="button" class="intro-splash__skip" id="splash-skip">
+      Passer l’intro <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
   <a class="skip-link" href="#erga">Aller directement aux projets</a>
 
   <header class="site-header" id="site-header">
@@ -617,6 +670,11 @@
                 <a href="https://github.com/yussuf9900" target="_blank" rel="noopener noreferrer">GitHub (yussuf9900)</a>.
               </p>
             </noscript>
+          </div>
+
+          <div class="catalog-pagination-bar" id="catalog-pagination-bar" hidden>
+            <p class="catalog-range" id="catalog-range" aria-live="polite"></p>
+            <nav class="pagination" id="catalog-pagination" aria-label="Pagination du catalogue"></nav>
           </div>
 
           <div class="empty-state" id="catalog-empty" role="status" hidden>

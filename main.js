@@ -43,13 +43,17 @@ function collectOptions(field, preferredOrder) {
 }
 
 // =========================================================================
-// CATALOGUE FILTRABLE (Langage + Framework / bibliothèque combinés)
+// CATALOGUE FILTRABLE + PAGINATION (6 cartes par page)
 // =========================================================================
+const PAGE_SIZE = 6;
+
 const state = {
   language: 'Tous',
-  framework: 'Tous'
+  framework: 'Tous',
+  page: 1
 };
 
+const catalogSection = document.querySelector('#catalogue');
 const langContainer = document.querySelector('#filter-languages');
 const fwContainer = document.querySelector('#filter-frameworks');
 const catalogGrid = document.querySelector('#catalog-grid');
@@ -58,6 +62,9 @@ const filterResetBtn = document.querySelector('#filter-reset');
 const catalogEmpty = document.querySelector('#catalog-empty');
 const catalogEmptyText = document.querySelector('#catalog-empty-text');
 const catalogEmptyResetBtn = document.querySelector('#catalog-empty-reset');
+const paginationBar = document.querySelector('#catalog-pagination-bar');
+const catalogRange = document.querySelector('#catalog-range');
+const paginationNav = document.querySelector('#catalog-pagination');
 
 const languageOptions = ['Tous', ...collectOptions('languages', LANGUAGE_ORDER)];
 const frameworkOptions = ['Tous', ...collectOptions('frameworks', FRAMEWORK_ORDER)];
@@ -181,6 +188,40 @@ function getFilteredProjects() {
   });
 }
 
+function renderPagination(total, totalPages, startIdx, endIdx) {
+  if (!paginationBar || !catalogRange || !paginationNav) return;
+
+  if (total === 0 || totalPages <= 1) {
+    paginationBar.hidden = true;
+    catalogRange.textContent = '';
+    paginationNav.innerHTML = '';
+    return;
+  }
+
+  paginationBar.hidden = false;
+  catalogRange.textContent = `Projets ${startIdx + 1}–${endIdx} sur ${total}`;
+
+  const controls = [];
+  controls.push(
+    `<button type="button" class="page-btn page-btn--nav" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Page précédente">Précédent</button>`
+  );
+
+  for (let p = 1; p <= totalPages; p++) {
+    controls.push('<span class="page-sep" aria-hidden="true">·</span>');
+    const isCurrent = p === state.page;
+    controls.push(
+      `<button type="button" class="page-btn${isCurrent ? ' is-active' : ''}" data-page="${p}"${isCurrent ? ' aria-current="page"' : ''} aria-label="Page ${p}">${p}</button>`
+    );
+  }
+
+  controls.push('<span class="page-sep" aria-hidden="true">·</span>');
+  controls.push(
+    `<button type="button" class="page-btn page-btn--nav" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''} aria-label="Page suivante">Suivant</button>`
+  );
+
+  paginationNav.innerHTML = controls.join('');
+}
+
 function renderCatalog() {
   renderFilterPills(langContainer, languageOptions, state.language, 'language');
   renderFilterPills(fwContainer, frameworkOptions, state.framework, 'framework');
@@ -204,7 +245,9 @@ function renderCatalog() {
   }
 
   if (filtered.length === 0) {
+    state.page = 1;
     if (catalogGrid) catalogGrid.innerHTML = '';
+    renderPagination(0, 0, 0, 0);
     if (catalogEmpty) catalogEmpty.hidden = false;
     if (catalogEmptyText) {
       catalogEmptyText.textContent = `Aucun projet ne correspond à la combinaison « ${state.language} » et « ${state.framework} ».`;
@@ -212,15 +255,25 @@ function renderCatalog() {
     return;
   }
 
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  if (state.page > totalPages) state.page = 1;
+  if (state.page < 1) state.page = 1;
+
+  const startIdx = (state.page - 1) * PAGE_SIZE;
+  const endIdx = Math.min(startIdx + PAGE_SIZE, filtered.length);
+  const visibleItems = filtered.slice(startIdx, endIdx);
+
   if (catalogEmpty) catalogEmpty.hidden = true;
   if (catalogGrid) {
-    catalogGrid.innerHTML = filtered.map(renderCatalogCard).join('');
+    catalogGrid.innerHTML = visibleItems.map(renderCatalogCard).join('');
   }
+  renderPagination(filtered.length, totalPages, startIdx, endIdx);
 }
 
 function resetFilters() {
   state.language = 'Tous';
   state.framework = 'Tous';
+  state.page = 1;
   renderCatalog();
 }
 
@@ -230,7 +283,29 @@ document.querySelector('.filter-panel')?.addEventListener('click', event => {
   const { filterKey, filterValue } = pill.dataset;
   if (filterKey === 'language' || filterKey === 'framework') {
     state[filterKey] = filterValue;
+    state.page = 1;
     renderCatalog();
+  }
+});
+
+paginationNav?.addEventListener('click', event => {
+  const btn = event.target.closest('.page-btn[data-page]');
+  if (!btn || btn.disabled) return;
+  const nextPage = Number(btn.dataset.page);
+  const totalPages = Math.ceil(getFilteredProjects().length / PAGE_SIZE);
+  if (!Number.isFinite(nextPage) || nextPage < 1 || nextPage > totalPages || nextPage === state.page) return;
+
+  const isKeyboard = event.detail === 0;
+  state.page = nextPage;
+  renderCatalog();
+
+  catalogSection?.scrollIntoView({
+    behavior: reducedMotion.matches || isMotionPaused() ? 'auto' : 'smooth',
+    block: 'start'
+  });
+
+  if (isKeyboard) {
+    paginationNav.querySelector('.page-btn[aria-current="page"]')?.focus({ preventScroll: true });
   }
 });
 
@@ -502,11 +577,53 @@ if ('IntersectionObserver' in window) {
 }
 
 // =========================================================================
-// MISE EN SCÈNE ACCUEIL « LE SIGNAL »
-// 1. Séquence d’ouverture courte, muette et passable (hors #erga / pause)
-// 2. Parallaxe 3 calques au curseur (inertie douce, retour au repos, desktop)
-// 3. Transition continue et réversible au scroll (sans jamais bloquer)
-// 4. Impulsion cyan dans la fibre du décor + allumage des nœuds
+// ÉCRAN D’INTRO PLEIN ÉCRAN (1×/session, jamais sur #erga ni reduced-motion)
+// =========================================================================
+const introSplash = document.querySelector('#intro-splash');
+const splashSkipBtn = document.querySelector('#splash-skip');
+
+let splashTimer = 0;
+let splashExitTimer = 0;
+let splashActive = document.documentElement.classList.contains('splash-active');
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem('ys_intro_seen', '1');
+  } catch {}
+}
+
+function dismissSplash(immediate = false) {
+  if (splashTimer) {
+    window.clearTimeout(splashTimer);
+    splashTimer = 0;
+  }
+  if (splashExitTimer) {
+    window.clearTimeout(splashExitTimer);
+    splashExitTimer = 0;
+  }
+
+  const wasActive = splashActive;
+  splashActive = false;
+  markIntroSeen();
+
+  if (immediate || !wasActive) {
+    document.documentElement.classList.remove('splash-active', 'splash-exiting');
+    if (introSplash) introSplash.hidden = true;
+    sigStartTime = performance.now();
+    return;
+  }
+
+  document.documentElement.classList.add('splash-exiting');
+  sigStartTime = performance.now();
+
+  splashExitTimer = window.setTimeout(() => {
+    document.documentElement.classList.remove('splash-active', 'splash-exiting');
+    if (introSplash) introSplash.hidden = true;
+  }, 500);
+}
+
+// =========================================================================
+// MISE EN SCÈNE ACCUEIL « LE SIGNAL » (inchangée : 3 calques, curseur, scroll)
 // =========================================================================
 const heroEl = document.querySelector('#hero');
 const planeBg = document.querySelector('#hero-plane-bg');
@@ -567,6 +684,19 @@ function endIntro() {
   }
 }
 
+if (splashActive) {
+  if (introSplash) introSplash.hidden = false;
+  markIntroSeen();
+  // Sortie automatique entre 2 et 3 secondes (2,45 s → fondu 0,5 s)
+  splashTimer = window.setTimeout(() => dismissSplash(false), 2450);
+} else {
+  if (introSplash) introSplash.hidden = true;
+}
+
+splashSkipBtn?.addEventListener('click', () => {
+  dismissSplash(false);
+});
+
 if (introActive) {
   if (skipIntroBtn) skipIntroBtn.hidden = false;
   introTimer = window.setTimeout(endIntro, 1850);
@@ -579,7 +709,9 @@ skipIntroBtn?.addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && introActive) {
+  if (event.key === 'Escape' && splashActive) {
+    dismissSplash(false);
+  } else if (event.key === 'Escape' && introActive) {
     endIntro();
   }
 });
@@ -816,6 +948,7 @@ function syncMotionState() {
   document.body.classList.toggle('motion-paused', paused);
 
   if (paused) {
+    dismissSplash(true);
     endIntro();
     stopMotionLoop();
     resetTransforms();
