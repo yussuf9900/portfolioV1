@@ -145,7 +145,7 @@ function renderCardActions(project) {
   return buttons.join('');
 }
 
-function renderCatalogCard(project) {
+function renderCatalogCard(project, { animate = false, index = 0 } = {}) {
   const badges = [`<span class="badge badge--context">${escapeHtml(project.context)}</span>`];
 
   if (project.accessNote) {
@@ -164,8 +164,11 @@ function renderCatalogCard(project) {
     ...(project.tools || []).slice(0, 2).map(tool => `<li class="tag">${escapeHtml(tool)}</li>`)
   ];
 
+  const enterClass = animate ? ' project-card--enter' : '';
+  const enterStyle = animate ? ` style="--enter-i:${index}"` : '';
+
   return `
-    <article class="project-card" data-project-id="${escapeHtml(project.id)}">
+    <article class="project-card${enterClass}"${enterStyle} data-project-id="${escapeHtml(project.id)}">
       ${renderCardVisual(project)}
       <div class="project-card__body">
         <div class="card-meta-top">${badges.join('')}</div>
@@ -222,7 +225,7 @@ function renderPagination(total, totalPages, startIdx, endIdx) {
   paginationNav.innerHTML = controls.join('');
 }
 
-function renderCatalog() {
+function renderCatalog({ animateCards = false } = {}) {
   renderFilterPills(langContainer, languageOptions, state.language, 'language');
   renderFilterPills(fwContainer, frameworkOptions, state.framework, 'framework');
 
@@ -264,9 +267,12 @@ function renderCatalog() {
   const endIdx = Math.min(startIdx + PAGE_SIZE, filtered.length);
   const visibleItems = filtered.slice(startIdx, endIdx);
 
+  const shouldAnimate = animateCards && !isMotionPaused();
   if (catalogEmpty) catalogEmpty.hidden = true;
   if (catalogGrid) {
-    catalogGrid.innerHTML = visibleItems.map(renderCatalogCard).join('');
+    catalogGrid.innerHTML = visibleItems
+      .map((project, index) => renderCatalogCard(project, { animate: shouldAnimate, index }))
+      .join('');
   }
   renderPagination(filtered.length, totalPages, startIdx, endIdx);
   scheduleSiteFiberRebuild();
@@ -276,7 +282,7 @@ function resetFilters() {
   state.language = 'Tous';
   state.framework = 'Tous';
   state.page = 1;
-  renderCatalog();
+  renderCatalog({ animateCards: true });
 }
 
 document.querySelector('.filter-panel')?.addEventListener('click', event => {
@@ -286,7 +292,7 @@ document.querySelector('.filter-panel')?.addEventListener('click', event => {
   if (filterKey === 'language' || filterKey === 'framework') {
     state[filterKey] = filterValue;
     state.page = 1;
-    renderCatalog();
+    renderCatalog({ animateCards: true });
   }
 });
 
@@ -299,7 +305,7 @@ paginationNav?.addEventListener('click', event => {
 
   const isKeyboard = event.detail === 0;
   state.page = nextPage;
-  renderCatalog();
+  renderCatalog({ animateCards: true });
 
   catalogSection?.scrollIntoView({
     behavior: reducedMotion.matches || isMotionPaused() ? 'auto' : 'smooth',
@@ -897,12 +903,13 @@ document.addEventListener('keydown', event => {
 });
 
 // =========================================================================
-// FIL CONDUCTEUR CONTINU SUR TOUT LE PORTFOLIO (dans les marges)
-// Accueil → Projets et catalogue → Formation → Profil → Parcours → Contact
+// CIRCUIT RAMIFIÉ CONTINU SUR TOUT LE PORTFOLIO (dans les marges, angles 45°)
+// Accueil → Projets (vitrine encadrée) → Formation → Profil (2 coins) → Parcours → Contact (convergence)
 // =========================================================================
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const siteFiberRoot = document.querySelector('#site-fiber');
 const siteFiberSvg = document.querySelector('#site-fiber-svg');
+const contactPrimaryBtn = document.querySelector('#contact-primary-btn');
 
 const FIBER_MILESTONES = [
   { id: 'accueil', selector: '#hero', label: '01 ACCUEIL', side: 'right', dark: false },
@@ -925,11 +932,98 @@ const siteFiber = {
   sparkEl: null,
   subdotEl: null,
   subdotLen: 0,
+  terminalEl: null,
   nodes: [],
+  branches: [],
   rebuildTimer: 0,
   lastWidth: 0,
   lastHeight: 0
 };
+
+// =========================================================================
+// RÉVÉLATIONS PAR COUCHES ONE-SHOT (Projets, Profil, Contact)
+// Ne se joue qu’une fois par section ; jamais masqué sur ancre / reduced-motion / sans JS
+// =========================================================================
+const SCENE_ELEMENTS = {
+  projets: document.querySelector('#erga'),
+  profil: document.querySelector('#profil'),
+  contact: document.querySelector('#contact')
+};
+const revealedScenes = new Set();
+
+function revealScene(sceneId, { immediate = false } = {}) {
+  const el = SCENE_ELEMENTS[sceneId];
+  if (!el) return;
+  if (revealedScenes.has(sceneId)) return;
+  revealedScenes.add(sceneId);
+  if (immediate || isMotionPaused()) {
+    el.classList.add('is-revealed-instant');
+  }
+  el.classList.add('is-revealed');
+  el.dataset.revealed = 'true';
+}
+
+function revealAllScenesImmediate() {
+  for (const id of Object.keys(SCENE_ELEMENTS)) {
+    revealScene(id, { immediate: true });
+  }
+}
+
+function resolveHashScene(hashStr) {
+  const h = (hashStr || '').replace(/^#/, '').toLowerCase();
+  if (!h) return null;
+  if (h === 'erga' || h === 'catalogue' || h === 'formation') return 'projets';
+  if (h === 'profil' || h === 'expertises') return 'profil';
+  if (h === 'contact') return 'contact';
+  return null;
+}
+
+function checkSceneReveals({ immediate = false } = {}) {
+  if (isMotionPaused()) {
+    revealAllScenesImmediate();
+    return;
+  }
+
+  const hashScene = resolveHashScene(window.location.hash);
+  if (hashScene) {
+    revealScene(hashScene, { immediate: true });
+  }
+
+  const vh = window.innerHeight || 800;
+  for (const [id, el] of Object.entries(SCENE_ELEMENTS)) {
+    if (!el || revealedScenes.has(id)) continue;
+    const rect = el.getBoundingClientRect();
+    // Si la section est déjà visible ou dépassée au-dessus du viewport, la révéler
+    if (rect.top <= vh * 0.84) {
+      const passedAbove = rect.bottom < vh * 0.15;
+      revealScene(id, { immediate: immediate || passedAbove });
+    }
+  }
+}
+
+if ('IntersectionObserver' in window) {
+  const sceneObserver = new IntersectionObserver(
+    entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const id = entry.target.dataset.scene;
+        if (id) revealScene(id);
+      }
+    },
+    { rootMargin: '0px 0px -12% 0px', threshold: 0.02 }
+  );
+  for (const el of Object.values(SCENE_ELEMENTS)) {
+    if (el) sceneObserver.observe(el);
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  const hashScene = resolveHashScene(window.location.hash);
+  if (hashScene) {
+    revealScene(hashScene, { immediate: true });
+  }
+  updateSiteFiberScroll(true);
+});
 
 function createSvgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -939,18 +1033,42 @@ function createSvgEl(tag, attrs = {}) {
   return el;
 }
 
-function appendFiberCrossover(parts, xFrom, xTo, yCross, radius = 24) {
+// Mesure géométrique insensible aux transforms CSS (indispensable avant révélation)
+function getLayoutBoxInMain(el) {
+  if (!el || !siteMainEl) return null;
+  let left = 0;
+  let top = 0;
+  let node = el;
+  while (node && node !== siteMainEl) {
+    left += node.offsetLeft || 0;
+    top += node.offsetTop || 0;
+    node = node.offsetParent;
+  }
+  if (node !== siteMainEl) {
+    const mr = siteMainEl.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    return {
+      left: er.left - mr.left,
+      top: er.top - mr.top,
+      width: er.width,
+      height: er.height,
+      right: er.right - mr.left,
+      bottom: er.bottom - mr.top
+    };
+  }
+  const width = el.offsetWidth;
+  const height = el.offsetHeight;
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+// Raccordement par chanfreins nets à 45° (style circuit optique)
+function appendFiberCrossover(parts, xFrom, xTo, yCross, chamfer = 22) {
   const dir = xTo > xFrom ? 1 : -1;
-  const r = Math.min(radius, Math.abs(xTo - xFrom) * 0.25);
-  const lead = r * 1.45;
-  parts.push(`L ${xFrom.toFixed(1)} ${(yCross - r).toFixed(1)}`);
-  parts.push(
-    `C ${xFrom.toFixed(1)} ${(yCross - r * 0.24).toFixed(1)}, ${(xFrom + dir * r * 0.24).toFixed(1)} ${yCross.toFixed(1)}, ${(xFrom + dir * lead).toFixed(1)} ${yCross.toFixed(1)}`
-  );
-  parts.push(`L ${(xTo - dir * lead).toFixed(1)} ${yCross.toFixed(1)}`);
-  parts.push(
-    `C ${(xTo - dir * r * 0.24).toFixed(1)} ${yCross.toFixed(1)}, ${xTo.toFixed(1)} ${(yCross + r * 0.24).toFixed(1)}, ${xTo.toFixed(1)} ${(yCross + r).toFixed(1)}`
-  );
+  const c = Math.min(chamfer, Math.abs(xTo - xFrom) * 0.2);
+  parts.push(`L ${xFrom.toFixed(1)} ${(yCross - c).toFixed(1)}`);
+  parts.push(`L ${(xFrom + dir * c).toFixed(1)} ${yCross.toFixed(1)}`);
+  parts.push(`L ${(xTo - dir * c).toFixed(1)} ${yCross.toFixed(1)}`);
+  parts.push(`L ${xTo.toFixed(1)} ${(yCross + c).toFixed(1)}`);
 }
 
 function buildSiteFiber() {
@@ -967,18 +1085,23 @@ function buildSiteFiber() {
   const isDesktop = W >= 1024;
   const sampleContainer = document.querySelector('#erga > .container');
   let contentLeft = isDesktop ? 48 : 28;
+  let contentRight = W - contentLeft;
   if (sampleContainer) {
     const cRect = sampleContainer.getBoundingClientRect();
-    const padL = parseFloat(window.getComputedStyle(sampleContainer).paddingLeft) || 0;
+    const csC = window.getComputedStyle(sampleContainer);
+    const padL = parseFloat(csC.paddingLeft) || 0;
+    const padR = parseFloat(csC.paddingRight) || 0;
     contentLeft = Math.max(24, cRect.left - mainRect.left + padL);
+    contentRight = Math.min(W - 24, cRect.right - mainRect.left - padR);
   }
 
   // Marges strictement hors du texte, des cartes et des boutons
-  const xL = isDesktop ? Math.max(16, Math.min(contentLeft * 0.4, contentLeft - 28)) : 11;
+  const xL = isDesktop ? Math.max(18, Math.min(contentLeft * 0.42, contentLeft - 28)) : 11;
   const xR = isDesktop ? W - xL : 11;
   const showTags = isDesktop && contentLeft >= 54;
 
   const measured = [];
+  const measuredMap = new Map();
   for (const m of FIBER_MILESTONES) {
     const el = document.querySelector(m.selector);
     if (!el) continue;
@@ -986,31 +1109,44 @@ function buildSiteFiber() {
     const cs = window.getComputedStyle(el);
     const padTop = parseFloat(cs.paddingTop) || 0;
     const top = rect.top - mainRect.top;
-    measured.push({
-      ...m,
-      el,
-      top,
-      height: rect.height,
-      padTop
-    });
+    const entry = { ...m, el, top, height: rect.height, padTop };
+    measured.push(entry);
+    measuredMap.set(m.id, entry);
   }
   if (measured.length < 2) return;
 
-  const contactItem = measured.find(m => m.id === 'contact');
+  const contactItem = measuredMap.get('contact');
   const contactSplit = contactItem ? Math.max(0.05, Math.min(0.99, contactItem.top / H)) : 0.95;
+
+  // Mesure précise du point de convergence dans Contact (dans l’espace libre sous les boutons)
+  const contactActionsEl = document.querySelector('#contact-actions');
+  const contactLinksEl = document.querySelector('#contact .contact__links');
+  let contactConv = null;
+  if (contactItem && contactActionsEl) {
+    const actBox = getLayoutBoxInMain(contactActionsEl);
+    const linksBox = contactLinksEl ? getLayoutBoxInMain(contactLinksEl) : null;
+    const actBottom = actBox.bottom;
+    const linksTop = linksBox ? linksBox.top : actBottom + 44;
+    const gap = Math.max(28, linksTop - actBottom);
+    const yConv = Math.min(H - 36, actBottom + Math.round(gap * 0.43));
+    const btnBox = contactPrimaryBtn ? getLayoutBoxInMain(contactPrimaryBtn) : actBox;
+    const btnLeft = btnBox.left;
+    const xConv = isDesktop ? btnLeft + 24 : Math.min(W - 28, Math.max(36, btnLeft + 18));
+    contactConv = { x: xConv, y: yConv };
+  }
 
   const pathParts = [];
   const guideParts = [];
   const nodeSpecs = [];
   const prefixDs = [];
+  const crossInfo = new Map();
 
   let startY = 0;
-  const endY = Math.max(200, H - 38);
+  const endY = contactConv ? contactConv.y : Math.max(200, H - 38);
   let catalogDot = null;
 
   if (isDesktop) {
     const heroItem = measured[0];
-    // Démarre dans la marge droite du hero en prolongement de la fibre Déploiement
     startY = Math.max(120, Math.min(heroItem.top + heroItem.height * 0.51, heroItem.top + heroItem.height - 150));
     const guideOffset = 6;
 
@@ -1028,18 +1164,19 @@ function buildSiteFiber() {
       if (idx === 0) {
         nodeY = Math.min(item.top + item.height - 96, startY + 72);
       } else {
-        // Courbe de raccordement strictement dans le padding vide en tête de section
         const safeBand = Math.max(48, item.padTop);
-        const crossR = Math.min(24, Math.max(14, safeBand * 0.28));
+        const crossC = Math.min(22, Math.max(14, safeBand * 0.28));
         const yCross = item.top + Math.min(30, safeBand * 0.42);
+        const beforeCrossD = pathParts.join(' ');
 
         if (targetX !== curX) {
-          appendFiberCrossover(pathParts, curX, targetX, yCross, crossR);
-          appendFiberCrossover(guideParts, curGuideX, targetGuideX, yCross - 5, crossR);
+          appendFiberCrossover(pathParts, curX, targetX, yCross, crossC);
+          appendFiberCrossover(guideParts, curGuideX, targetGuideX, yCross - 5, crossC);
           curX = targetX;
           curGuideX = targetGuideX;
         }
-        nodeY = Math.max(yCross + crossR + 18, item.top + item.padTop + 34);
+        crossInfo.set(item.id, { yCross, crossC, beforeCrossD, fromSide: item.side === 'left' ? 'right' : 'left' });
+        nodeY = Math.max(yCross + crossC + 18, item.top + item.padTop + 34);
       }
 
       nodeY = Math.min(nodeY, endY - 28);
@@ -1057,7 +1194,6 @@ function buildSiteFiber() {
         y: nodeY
       });
 
-      // Repère discret au niveau du catalogue (dans la longue section Projets)
       if (item.id === 'projets' && catalogSection) {
         const catTop = catalogSection.getBoundingClientRect().top - mainRect.top;
         const catY = catTop + 30;
@@ -1069,10 +1205,20 @@ function buildSiteFiber() {
       }
     });
 
-    pathParts.push(`L ${curX.toFixed(1)} ${endY.toFixed(1)}`);
-    guideParts.push(`L ${curGuideX.toFixed(1)} ${endY.toFixed(1)}`);
+    // Dans Contact : la piste gauche descend puis bifurque à 45° vers le point de convergence sous le bouton
+    if (contactConv) {
+      const ch = 18;
+      pathParts.push(`L ${curX.toFixed(1)} ${(contactConv.y - ch).toFixed(1)}`);
+      pathParts.push(`L ${(curX + ch).toFixed(1)} ${contactConv.y.toFixed(1)}`);
+      pathParts.push(`L ${contactConv.x.toFixed(1)} ${contactConv.y.toFixed(1)}`);
+      guideParts.push(`L ${curGuideX.toFixed(1)} ${(contactConv.y - ch - 4).toFixed(1)}`);
+      guideParts.push(`L ${(curGuideX + ch).toFixed(1)} ${(contactConv.y - 4).toFixed(1)}`);
+    } else {
+      pathParts.push(`L ${curX.toFixed(1)} ${endY.toFixed(1)}`);
+      guideParts.push(`L ${curGuideX.toFixed(1)} ${endY.toFixed(1)}`);
+    }
   } else {
-    // Mobile / tablette : une seule piste latérale sobre et légère dans la marge gauche
+    // Mobile / tablette : une seule piste latérale dans la marge gauche, finissant près du bouton Contact
     const heroItem = measured[0];
     startY = Math.max(84, heroItem.top + 88);
     pathParts.push(`M ${xL.toFixed(1)} ${startY.toFixed(1)}`);
@@ -1081,7 +1227,7 @@ function buildSiteFiber() {
       const nodeY =
         idx === 0
           ? Math.max(startY + 34, item.top + Math.min(item.height * 0.42, 220))
-          : Math.min(endY - 24, item.top + Math.max(24, item.padTop * 0.55) + 18);
+          : Math.min(endY - 26, item.top + Math.max(24, item.padTop * 0.55) + 18);
       pathParts.push(`L ${xL.toFixed(1)} ${nodeY.toFixed(1)}`);
       prefixDs.push(pathParts.join(' '));
       nodeSpecs.push({
@@ -1095,7 +1241,14 @@ function buildSiteFiber() {
       });
     });
 
-    pathParts.push(`L ${xL.toFixed(1)} ${endY.toFixed(1)}`);
+    if (contactConv) {
+      const ch = 10;
+      pathParts.push(`L ${xL.toFixed(1)} ${(contactConv.y - ch).toFixed(1)}`);
+      pathParts.push(`L ${(xL + ch).toFixed(1)} ${contactConv.y.toFixed(1)}`);
+      pathParts.push(`L ${contactConv.x.toFixed(1)} ${contactConv.y.toFixed(1)}`);
+    } else {
+      pathParts.push(`L ${xL.toFixed(1)} ${endY.toFixed(1)}`);
+    }
   }
 
   const fullD = pathParts.join(' ');
@@ -1104,8 +1257,8 @@ function buildSiteFiber() {
   siteFiberSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   siteFiberSvg.replaceChildren();
 
-  // Dégradés verticaux pour adapter le rail de base entre sections ivoire et section Contact sombre
   const defs = createSvgEl('defs');
+  const splitPct = `${(contactSplit * 100).toFixed(3)}%`;
 
   const baseGrad = createSvgEl('linearGradient', {
     id: 'sf-base-grad',
@@ -1115,7 +1268,6 @@ function buildSiteFiber() {
     x2: '0',
     y2: String(H)
   });
-  const splitPct = `${(contactSplit * 100).toFixed(3)}%`;
   baseGrad.append(
     createSvgEl('stop', { offset: '0%', 'stop-color': '#16181C', 'stop-opacity': '0.24' }),
     createSvgEl('stop', { offset: splitPct, 'stop-color': '#16181C', 'stop-opacity': '0.24' }),
@@ -1141,20 +1293,25 @@ function buildSiteFiber() {
   defs.append(baseGrad, guideGrad);
   siteFiberSvg.append(defs);
 
+  // Calques ordonnés : guide & bases dérivations → base principale → glows → traits cyan → nœuds → spark
+  const branchBaseLayer = createSvgEl('g', { class: 'sf-branches-base' });
+  const branchGlowLayer = createSvgEl('g', { class: 'sf-branches-glow' });
+  const branchLitLayer = createSvgEl('g', { class: 'sf-branches-lit' });
+  const branchPadsLayer = createSvgEl('g', { class: 'sf-branches-pads' });
+
+  siteFiberSvg.append(branchBaseLayer);
   if (isDesktop && fullGuideD) {
     siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__guide', d: fullGuideD }));
   }
-
   siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__base', d: fullD }));
+  siteFiberSvg.append(branchGlowLayer);
 
   const glowPath = isDesktop
-    ? createSvgEl('path', {
-        class: 'site-fiber__glow',
-        id: 'site-fiber-glow',
-        d: fullD
-      })
+    ? createSvgEl('path', { class: 'site-fiber__glow', id: 'site-fiber-glow', d: fullD })
     : null;
   if (glowPath) siteFiberSvg.append(glowPath);
+
+  siteFiberSvg.append(branchLitLayer);
 
   const progressPath = createSvgEl('path', {
     class: 'site-fiber__progress',
@@ -1169,6 +1326,7 @@ function buildSiteFiber() {
 
   const totalLen = progressPath.getTotalLength();
   const builtNodes = [];
+  const nodeById = new Map();
 
   let subdotEl = null;
   let subdotLen = 0;
@@ -1205,7 +1363,6 @@ function buildSiteFiber() {
     );
 
     if (showTags) {
-      // Étiquette verticale dans la marge extérieure (jamais côté contenu)
       const tagOffset = spec.side === 'left' ? -13 : 13;
       const rot = spec.side === 'left' ? -90 : 90;
       const tag = createSvgEl('text', {
@@ -1217,27 +1374,339 @@ function buildSiteFiber() {
       g.append(tag);
     }
 
-    siteFiberSvg.append(g);
-    builtNodes.push({
-      ...spec,
-      arcLen,
-      el: g
-    });
+    const built = { ...spec, arcLen, el: g };
+    builtNodes.push(built);
+    nodeById.set(spec.id, built);
   });
+
+  // =========================================================================
+  // CONSTRUCTION DES DÉRIVATIONS RAMIFIÉES À 45° (Projets, Formation, Profil, Parcours, Contact)
+  // =========================================================================
+  const builtBranches = [];
+  function registerBranch({ id, sectionId, d, triggerLen, spanLen, dark = false, pads = [] }) {
+    if (!d) return;
+    branchBaseLayer.append(
+      createSvgEl('path', {
+        class: `sf-branch__base${dark ? ' sf-branch__base--dark' : ''}`,
+        d
+      })
+    );
+
+    const bGlow = isDesktop
+      ? createSvgEl('path', { class: 'sf-branch__glow', d })
+      : null;
+    if (bGlow) branchGlowLayer.append(bGlow);
+
+    const bLit = createSvgEl('path', {
+      class: 'sf-branch__lit',
+      'data-branch-id': id,
+      'data-branch-section': sectionId,
+      d
+    });
+    branchLitLayer.append(bLit);
+
+    const len = bLit.getTotalLength();
+    if (!len) return;
+
+    const padEls = pads.map(p => {
+      const circle = createSvgEl('circle', {
+        class: `sf-pad${dark ? ' sf-pad--dark' : ''}`,
+        cx: p.x.toFixed(1),
+        cy: p.y.toFixed(1),
+        r: String(p.r || (isDesktop ? 3.5 : 2.5))
+      });
+      branchPadsLayer.append(circle);
+      return { el: circle, at: p.at ?? 0.95 };
+    });
+
+    builtBranches.push({
+      id,
+      sectionId,
+      len,
+      triggerLen: Math.max(0, triggerLen),
+      spanLen: Math.max(120, spanLen),
+      glowEl: bGlow,
+      litEl: bLit,
+      pads: padEls
+    });
+  }
+
+  const projetsNode = nodeById.get('projets');
+  const formationNode = nodeById.get('formation');
+  const profilNode = nodeById.get('profil');
+  const parcoursNode = nodeById.get('parcours');
+  const contactNode = nodeById.get('contact');
+
+  if (isDesktop) {
+    // --- 1. PROJETS : la fibre se divise en deux pistes à 45° qui encadrent la vitrine ---
+    const vitrineEl = document.querySelector('#vitrine-list');
+    const worksHeadEl = document.querySelector('#erga .section-head');
+    if (projetsNode && vitrineEl && worksHeadEl) {
+      const headBox = getLayoutBoxInMain(worksHeadEl);
+      const vitBox = getLayoutBoxInMain(vitrineEl);
+      const headBottom = headBox.bottom;
+      const vitTop = vitBox.top;
+      const vitBottom = vitBox.bottom;
+      const gap = Math.max(36, vitTop - headBottom);
+      const yBridge = headBottom + Math.round(gap * 0.44);
+      const ch = Math.min(16, Math.max(10, Math.floor((vitTop - yBridge - 6) * 0.72)));
+      const ySplit = yBridge + ch;
+
+      // Piste gauche parallèle (marge extérieure gauche de la vitrine)
+      const leftOutX = Math.max(8, xL - 10);
+      const vitMidY1 = vitTop + (vitBottom - vitTop) * 0.24;
+      const vitMidY2 = vitTop + (vitBottom - vitTop) * 0.72;
+      const leftBranchD = [
+        `M ${xL.toFixed(1)} ${ySplit.toFixed(1)}`,
+        `L ${leftOutX.toFixed(1)} ${(ySplit + 10).toFixed(1)}`,
+        `L ${leftOutX.toFixed(1)} ${(vitBottom - 16).toFixed(1)}`,
+        `L ${xL.toFixed(1)} ${(vitBottom - 6).toFixed(1)}`
+      ].join(' ');
+      registerBranch({
+        id: 'projets-vitrine-left',
+        sectionId: 'projets',
+        d: leftBranchD,
+        triggerLen: projetsNode.arcLen - 20,
+        spanLen: Math.max(420, (vitBottom - vitTop) * 0.62),
+        pads: [
+          { x: leftOutX, y: vitMidY1, at: 0.28 },
+          { x: leftOutX, y: vitMidY2, at: 0.76 },
+          { x: xL, y: vitBottom - 6, at: 0.98 }
+        ]
+      });
+
+      // Piste droite (traverse l’espace libre au-dessus de la vitrine à 45° puis encadre toute la droite)
+      const rightBranchD = [
+        `M ${xL.toFixed(1)} ${ySplit.toFixed(1)}`,
+        `L ${(xL + ch).toFixed(1)} ${yBridge.toFixed(1)}`,
+        `L ${(xR - ch).toFixed(1)} ${yBridge.toFixed(1)}`,
+        `L ${xR.toFixed(1)} ${ySplit.toFixed(1)}`,
+        `L ${xR.toFixed(1)} ${(vitBottom + 10).toFixed(1)}`,
+        `L ${(xR - 18).toFixed(1)} ${(vitBottom + 28).toFixed(1)}`
+      ].join(' ');
+      registerBranch({
+        id: 'projets-vitrine-right',
+        sectionId: 'projets',
+        d: rightBranchD,
+        triggerLen: projetsNode.arcLen - 10,
+        spanLen: Math.max(560, (vitBottom - vitTop) * 0.72),
+        pads: [
+          { x: xR, y: ySplit, at: 0.36 },
+          { x: xR, y: vitMidY1, at: 0.56 },
+          { x: xR, y: vitMidY2, at: 0.84 },
+          { x: xR - 18, y: vitBottom + 28, at: 0.98 }
+        ]
+      });
+    }
+
+    // --- 2. FORMATION : dérivation PCB discrète à 45° dans la marge droite ---
+    const formItem = measuredMap.get('formation');
+    if (formationNode && formItem) {
+      const fOutX = Math.min(W - 8, xR + 10);
+      const fStartY = formationNode.y + 42;
+      const fEndY = Math.min(formItem.top + formItem.height - 28, fStartY + 260);
+      if (fEndY > fStartY + 50) {
+        const formD = [
+          `M ${xR.toFixed(1)} ${fStartY.toFixed(1)}`,
+          `L ${fOutX.toFixed(1)} ${(fStartY + 10).toFixed(1)}`,
+          `L ${fOutX.toFixed(1)} ${(fEndY - 10).toFixed(1)}`,
+          `L ${xR.toFixed(1)} ${fEndY.toFixed(1)}`
+        ].join(' ');
+        registerBranch({
+          id: 'formation-spur',
+          sectionId: 'formation',
+          d: formD,
+          triggerLen: formationNode.arcLen,
+          spanLen: 340,
+          pads: [
+            { x: fOutX, y: (fStartY + fEndY) * 0.5, at: 0.52 },
+            { x: xR, y: fEndY, at: 0.98 }
+          ]
+        });
+      }
+    }
+
+    // --- 3. PROFIL : une branche dessine deux coins à 45° autour du portrait ---
+    const figEl = document.querySelector('#profile-figure');
+    const profContentEl = document.querySelector('#profil .profile__content');
+    const profCross = crossInfo.get('profil');
+    if (profilNode && figEl && profCross) {
+      const figBox = getLayoutBoxInMain(figEl);
+      const contBox = profContentEl ? getLayoutBoxInMain(profContentEl) : null;
+      const figLeft = figBox.left;
+      const figRight = figBox.right;
+      const figTop = figBox.top;
+      const figBottom = figBox.bottom;
+
+      const colGap = contBox ? figLeft - contBox.right : 48;
+      const padL = Math.min(18, Math.max(11, colGap * 0.34));
+      const padR = Math.min(18, Math.max(11, W - figRight - 14));
+      const pL = figLeft - padL;
+      const pR = Math.min(W - 14, figRight + padR);
+      const pT = Math.max(profCross.yCross + 26, figTop - 16);
+      const pB = figBottom + 16;
+      const ch = 16;
+
+      // Coin 1 (haut-gauche du portrait) alimenté depuis le rail supérieur vide de Profil
+      const feedTopX = pL + 84;
+      const dropY = Math.max(profCross.yCross + 14, pT - 14);
+      const corner1D = [
+        `M ${(feedTopX + 14).toFixed(1)} ${profCross.yCross.toFixed(1)}`,
+        `L ${feedTopX.toFixed(1)} ${(profCross.yCross + 14).toFixed(1)}`,
+        `L ${feedTopX.toFixed(1)} ${dropY.toFixed(1)}`,
+        `L ${(feedTopX - 14).toFixed(1)} ${pT.toFixed(1)}`,
+        `L ${(pL + ch).toFixed(1)} ${pT.toFixed(1)}`,
+        `L ${pL.toFixed(1)} ${(pT + ch).toFixed(1)}`,
+        `L ${pL.toFixed(1)} ${(pT + 96).toFixed(1)}`
+      ].join(' ');
+
+      registerBranch({
+        id: 'profil-portrait-corner-tl',
+        sectionId: 'profil',
+        d: corner1D,
+        triggerLen: profilNode.arcLen - 340,
+        spanLen: 460,
+        pads: [
+          { x: pL + ch, y: pT, at: 0.64 },
+          { x: pL, y: pT + 96, at: 0.98 }
+        ]
+      });
+
+      // Coin 2 (bas-droite du portrait) alimenté depuis le rail supérieur vide dans la marge droite
+      const corner2D = [
+        `M ${(pR - 16).toFixed(1)} ${profCross.yCross.toFixed(1)}`,
+        `L ${pR.toFixed(1)} ${(profCross.yCross + 16).toFixed(1)}`,
+        `L ${pR.toFixed(1)} ${(pB - ch).toFixed(1)}`,
+        `L ${(pR - ch).toFixed(1)} ${pB.toFixed(1)}`,
+        `L ${(pR - 104).toFixed(1)} ${pB.toFixed(1)}`
+      ].join(' ');
+
+      registerBranch({
+        id: 'profil-portrait-corner-br',
+        sectionId: 'profil',
+        d: corner2D,
+        triggerLen: profilNode.arcLen - 420,
+        spanLen: 580,
+        pads: [
+          { x: pR, y: pT + 22, at: 0.24 },
+          { x: pR - ch, y: pB, at: 0.86 },
+          { x: pR - 104, y: pB, at: 0.98 }
+        ]
+      });
+    }
+
+    // --- 4. PARCOURS : dérivation PCB à 45° dans la marge droite ---
+    const parcItem = measuredMap.get('parcours');
+    if (parcoursNode && parcItem) {
+      const pOutX = Math.min(W - 8, xR + 10);
+      const pStartY = parcoursNode.y + 46;
+      const pEndY = Math.min(parcItem.top + parcItem.height - 48, pStartY + 340);
+      if (pEndY > pStartY + 60) {
+        const parcD = [
+          `M ${xR.toFixed(1)} ${pStartY.toFixed(1)}`,
+          `L ${pOutX.toFixed(1)} ${(pStartY + 10).toFixed(1)}`,
+          `L ${pOutX.toFixed(1)} ${(pEndY - 10).toFixed(1)}`,
+          `L ${xR.toFixed(1)} ${pEndY.toFixed(1)}`
+        ].join(' ');
+        registerBranch({
+          id: 'parcours-spur',
+          sectionId: 'parcours',
+          d: parcD,
+          triggerLen: parcoursNode.arcLen,
+          spanLen: 380,
+          pads: [
+            { x: pOutX, y: (pStartY + pEndY) * 0.5, at: 0.52 },
+            { x: xR, y: pEndY, at: 0.98 }
+          ]
+        });
+      }
+    }
+
+    // --- 5. CONTACT : la piste droite rejoint la piste gauche près du bouton de contact ---
+    const contCross = crossInfo.get('contact');
+    if (contactNode && contCross && contactConv) {
+      measurer.setAttribute('d', contCross.beforeCrossD);
+      const contEntryLen = measurer.getTotalLength();
+      const ch = 18;
+      const rightConvergeD = [
+        `M ${xR.toFixed(1)} ${(contCross.yCross - contCross.crossC).toFixed(1)}`,
+        `L ${xR.toFixed(1)} ${(contactConv.y - ch).toFixed(1)}`,
+        `L ${(xR - ch).toFixed(1)} ${contactConv.y.toFixed(1)}`,
+        `L ${contactConv.x.toFixed(1)} ${contactConv.y.toFixed(1)}`
+      ].join(' ');
+      registerBranch({
+        id: 'contact-converge-right',
+        sectionId: 'contact',
+        d: rightConvergeD,
+        triggerLen: contEntryLen,
+        spanLen: Math.max(320, totalLen - contEntryLen),
+        dark: true,
+        pads: [
+          { x: xR, y: contactNode.y, at: 0.34 },
+          { x: xR - ch, y: contactConv.y, at: 0.62 }
+        ]
+      });
+    }
+  } else {
+    // --- MOBILE (< 1024px) : piste latérale unique + courtes dérivations à 45° dans la marge gauche ---
+    const mobileSpurTargets = [
+      { node: projetsNode, id: 'm-projets-spur', drop: 44, dark: false },
+      { node: formationNode, id: 'm-formation-spur', drop: 36, dark: false },
+      { node: profilNode, id: 'm-profil-spur', drop: 42, dark: false },
+      { node: parcoursNode, id: 'm-parcours-spur', drop: 38, dark: false }
+    ];
+    for (const spur of mobileSpurTargets) {
+      if (!spur.node) continue;
+      const sy = spur.node.y + 12;
+      const spurX = 20; // strictement < 28px (début du contenu)
+      const spurD = [
+        `M ${xL.toFixed(1)} ${sy.toFixed(1)}`,
+        `L ${spurX.toFixed(1)} ${(sy + 9).toFixed(1)}`,
+        `L ${spurX.toFixed(1)} ${(sy + spur.drop).toFixed(1)}`
+      ].join(' ');
+      registerBranch({
+        id: spur.id,
+        sectionId: spur.node.id,
+        d: spurD,
+        triggerLen: spur.node.arcLen - 20,
+        spanLen: 190,
+        dark: spur.dark,
+        pads: [{ x: spurX, y: sy + spur.drop, r: 2.3, at: 0.94 }]
+      });
+    }
+  }
 
   measurer.remove();
 
-  // Terminal discret en bas de Contact
-  const lastX = nodeSpecs[nodeSpecs.length - 1]?.x ?? xL;
-  siteFiberSvg.append(
-    createSvgEl('circle', {
-      cx: lastX.toFixed(1),
-      cy: endY.toFixed(1),
-      r: '2.6',
-      fill: '#00C4E8',
-      opacity: '0.55'
-    })
-  );
+  // Ajout des nœuds principaux et des pads de dérivation au-dessus des tracés
+  siteFiberSvg.append(branchPadsLayer);
+  for (const node of builtNodes) {
+    siteFiberSvg.append(node.el);
+  }
+
+  // Balise terminale de convergence près du bouton de contact
+  let terminalEl = null;
+  if (contactConv) {
+    const tg = createSvgEl('g', {
+      class: 'sf-terminal',
+      id: 'site-fiber-terminal',
+      transform: `translate(${contactConv.x.toFixed(1)} ${contactConv.y.toFixed(1)})`
+    });
+    tg.append(
+      createSvgEl('circle', { class: 'sf-terminal__halo', r: isDesktop ? '13' : '9.5' }),
+      createSvgEl('circle', { class: 'sf-terminal__ring', r: isDesktop ? '6' : '4.5' }),
+      createSvgEl('circle', { class: 'sf-terminal__core', r: isDesktop ? '2.6' : '2' }),
+      createSvgEl('path', {
+        d: 'M 0 -6 L 0 -13',
+        stroke: '#00C4E8',
+        'stroke-width': '1.6',
+        'stroke-linecap': 'round',
+        opacity: '0.8'
+      })
+    );
+    siteFiberSvg.append(tg);
+    terminalEl = tg;
+  }
 
   const sparkHaloEl = isDesktop
     ? createSvgEl('circle', {
@@ -1268,9 +1737,12 @@ function buildSiteFiber() {
   siteFiber.sparkEl = sparkEl;
   siteFiber.subdotEl = subdotEl;
   siteFiber.subdotLen = subdotLen;
+  siteFiber.terminalEl = terminalEl;
   siteFiber.nodes = builtNodes;
+  siteFiber.branches = builtBranches;
 
   siteFiberRoot.dataset.mode = isDesktop ? 'desktop' : 'mobile';
+  siteFiberRoot.dataset.branchCount = String(builtBranches.length);
   updateSiteFiberScroll(true);
 }
 
@@ -1286,11 +1758,10 @@ function updateSiteFiberScroll(snap = false) {
   const focusY =
     window.scrollY <= 2
       ? siteFiber.nodes[0].y
-      : scrollFrac >= 0.995
+      : scrollFrac >= 0.992
         ? siteFiber.endY
         : window.scrollY - mainTopInDoc + viewportFocusOffset;
 
-  // Interpolation linéaire par morceaux entre repères de sections
   const anchors = [
     { y: siteFiber.startY, len: 0 },
     ...siteFiber.nodes.map(n => ({ y: n.y, len: n.arcLen })),
@@ -1351,6 +1822,24 @@ function updateSiteFiberScroll(snap = false) {
         siteFiber.sparkHaloEl.setAttribute('cy', sy);
       }
     }
+
+    // Propagation progressive et réversible dans les dérivations à 45°
+    for (const br of siteFiber.branches) {
+      const raw = (siteFiber.curLen - br.triggerLen) / br.spanLen;
+      const frac = Math.max(0, Math.min(1, raw));
+      const bDash = br.len.toFixed(1);
+      const bOffset = (br.len * (1 - frac)).toFixed(1);
+      br.litEl.style.strokeDasharray = bDash;
+      br.litEl.style.strokeDashoffset = bOffset;
+      br.litEl.dataset.progress = frac.toFixed(3);
+      if (br.glowEl) {
+        br.glowEl.style.strokeDasharray = bDash;
+        br.glowEl.style.strokeDashoffset = bOffset;
+      }
+      for (const pad of br.pads) {
+        pad.el.classList.toggle('is-lit', frac >= pad.at);
+      }
+    }
   }
 
   if (siteFiber.subdotEl) {
@@ -1360,7 +1849,7 @@ function updateSiteFiberScroll(snap = false) {
   // Éclaire le nœud de la section visible
   const refY = window.scrollY - mainTopInDoc + window.innerHeight * 0.36;
   let activeIdx = 0;
-  if (scrollFrac >= 0.96) {
+  if (scrollFrac >= 0.95) {
     activeIdx = siteFiber.nodes.length - 1;
   } else {
     for (let i = 0; i < siteFiber.nodes.length; i++) {
@@ -1371,9 +1860,21 @@ function updateSiteFiberScroll(snap = false) {
   }
 
   siteFiber.nodes.forEach((node, idx) => {
-    node.el.classList.toggle('is-active', idx === activeIdx);
-    node.el.classList.toggle('is-passed', idx < activeIdx);
+    const isActive = idx === activeIdx;
+    const isPassed = idx < activeIdx;
+    node.el.classList.toggle('is-active', isActive);
+    node.el.classList.toggle('is-passed', isPassed);
+
+    // Déclenche la révélation one-shot quand l’impulsion atteint la section
+    if ((isActive || isPassed || siteFiber.curLen >= node.arcLen - 50) && SCENE_ELEMENTS[node.id]) {
+      revealScene(node.id);
+    }
   });
+
+  // Balise terminale près du bouton de contact
+  const contactReached = paused || scrollFrac >= 0.94 || siteFiber.curLen >= siteFiber.totalLen - 16;
+  siteFiber.terminalEl?.classList.toggle('is-lit', contactReached);
+  contactPrimaryBtn?.classList.toggle('is-circuit-charged', !paused && contactReached);
 
   if (siteFiberRoot) {
     siteFiberRoot.dataset.activeSection = siteFiber.nodes[activeIdx]?.id || 'accueil';
@@ -1628,11 +2129,13 @@ function syncMotionState() {
     endIntro();
     stopMotionLoop();
     resetTransforms();
+    revealAllScenesImmediate();
     updateSiteFiberScroll(true);
   } else {
     scrollState.cur = readScrollProgress();
     scrollState.target = scrollState.cur;
     updateSiteFiberScroll(true);
+    checkSceneReveals({ immediate: Boolean(location.hash && location.hash !== '#top') });
     startMotionLoop();
   }
 
@@ -1679,6 +2182,7 @@ window.addEventListener(
 window.addEventListener(
   'scroll',
   () => {
+    checkSceneReveals();
     if (isMotionPaused()) {
       updateSiteFiberScroll(true);
     }
@@ -1687,18 +2191,22 @@ window.addEventListener(
 );
 
 if ('ResizeObserver' in window && siteMainEl) {
-  const fiberResizeObserver = new ResizeObserver(() => {
+  const fiberResizeObserver = new ResizeObserver(entries => {
     const curW = Math.round(siteMainEl.getBoundingClientRect().width);
     const curH = Math.round(siteMainEl.scrollHeight);
-    if (Math.abs(curW - siteFiber.lastWidth) > 2 || Math.abs(curH - siteFiber.lastHeight) > 8) {
+    const figChanged = entries.some(e => e.target?.id === 'profile-figure');
+    if (figChanged || Math.abs(curW - siteFiber.lastWidth) > 2 || Math.abs(curH - siteFiber.lastHeight) > 8) {
       scheduleSiteFiberRebuild();
     }
   });
   fiberResizeObserver.observe(siteMainEl);
+  const figToObserve = document.querySelector('#profile-figure');
+  if (figToObserve) fiberResizeObserver.observe(figToObserve);
 }
 
 window.addEventListener('load', () => {
   buildSiteFiber();
+  checkSceneReveals({ immediate: Boolean(location.hash && location.hash !== '#top') });
 });
 
 document.addEventListener('visibilitychange', () => {
@@ -1747,7 +2255,8 @@ if (location.protocol.startsWith('http') && heroCvBtn) {
 const yearEl = document.querySelector('#year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-renderCatalog();
+renderCatalog({ animateCards: false });
 renderFormationSection();
 buildSiteFiber();
+checkSceneReveals({ immediate: Boolean(location.hash && location.hash !== '#top') });
 syncMotionState();

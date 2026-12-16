@@ -45,6 +45,9 @@
       } catch {}
       if (hasHash) root.classList.add('direct-anchor');
       if (saveData) root.classList.add('save-data');
+      if (!reduced && !saveData) {
+        root.classList.add('js-reveal');
+      }
       if (!hasHash && !reduced && !saveData && !seen) {
         root.classList.add('splash-active');
       }
@@ -504,14 +507,14 @@
     <!-- ===================================================================
          2. PROJETS — VITRINE PUIS CATALOGUE FILTRABLE & FORMATION
          =================================================================== -->
-    <section class="section works" id="erga" aria-labelledby="works-title">
+    <section class="section works scene-reveal scene-reveal--projets" id="erga" data-scene="projets" aria-labelledby="works-title">
       <div class="container">
         <header class="section-head">
           <div>
-            <span class="eyebrow">01 / Travaux sélectionnés</span>
-            <h2 class="section-title" id="works-title">Projets</h2>
+            <span class="eyebrow reveal-eyebrow">01 / Travaux sélectionnés</span>
+            <h2 class="section-title reveal-mask" id="works-title"><span class="reveal-mask__inner">Projets</span></h2>
           </div>
-          <p class="section-intro">
+          <p class="section-intro reveal-intro">
             Quatre projets en vitrine avec leurs accès vérifiés, suivis du catalogue complet filtrable par langage et framework, puis des modules de formation documentés.
           </p>
         </header>
@@ -769,23 +772,23 @@
     <!-- ===================================================================
          3. PROFIL & SAVOIR-FAIRE
          =================================================================== -->
-    <section class="section profile" id="profil" aria-labelledby="profile-title">
+    <section class="section profile scene-reveal scene-reveal--profil" id="profil" data-scene="profil" aria-labelledby="profile-title">
       <div class="container">
         <div class="profile__grid">
           <div class="profile__content">
-            <span class="eyebrow">04 / Profil</span>
-            <h2 class="section-title" id="profile-title">Concevoir, fiabiliser, livrer</h2>
-            <p class="profile__lead">
+            <span class="eyebrow reveal-eyebrow">04 / Profil</span>
+            <h2 class="section-title reveal-mask" id="profile-title"><span class="reveal-mask__inner">Concevoir, fiabiliser, livrer</span></h2>
+            <p class="profile__lead reveal-body">
               Développeur web et mobile basé à Dakar, je construis des applications claires et maintenables, de l’interface jusqu’au déploiement.
             </p>
-            <p>
+            <p class="reveal-body">
               J’ai achevé ma formation de développeur web et mobile à la Sonatel Academy (Orange Digital Center), en parallèle d’une activité indépendante engagée depuis juin 2024 et d’un stage Full Stack chez Volkeno sur l’application Easy Survey (travail principal sur le back-end Django et contribution aux interfaces React / Redux).
             </p>
-            <p>
+            <p class="reveal-body">
               Titulaire d’un BTS en Informatique Industrielle et Réseau (CFPT Sénégal-Japon, mention bien) et étudiant en Licence Sciences informatiques et Mathématiques de la Cybersécurité à l’UN-CHK, j’accorde une attention particulière à la sécurité applicative, aux réseaux et à la mise en production (Docker, GitLab CI/CD).
             </p>
 
-            <div class="profile__actions">
+            <div class="profile__actions reveal-body">
               <a class="btn btn--primary" id="cv-download" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">
                 Télécharger mon CV (PDF) ↓
               </a>
@@ -793,10 +796,10 @@
                 GitHub · yussuf9900 ↗
               </a>
             </div>
-            <p class="cv-meta" id="cv-status">Document PDF disponible · CV-Youssou-Sall.pdf</p>
+            <p class="cv-meta reveal-body" id="cv-status">Document PDF disponible · CV-Youssou-Sall.pdf</p>
           </div>
 
-          <figure class="profile__figure">
+          <figure class="profile__figure" id="profile-figure">
             <picture>
               <source srcset="/media/profile.webp" type="image/webp">
               <img
@@ -972,21 +975,21 @@
     <!-- ===================================================================
          5. CONTACT
          =================================================================== -->
-    <section class="contact" id="contact" aria-labelledby="contact-title">
+    <section class="contact scene-reveal scene-reveal--contact" id="contact" data-scene="contact" aria-labelledby="contact-title">
       <div class="contact__grid-bg" aria-hidden="true"></div>
       <div class="container contact__inner">
-        <span class="eyebrow eyebrow--light">Contact · Pikine, Dakar</span>
-        <h2 class="contact__title" id="contact-title">Discutons de votre projet<br>ou d’une opportunité</h2>
-        <p class="contact__desc">
+        <span class="eyebrow eyebrow--light reveal-eyebrow">Contact · Pikine, Dakar</span>
+        <h2 class="contact__title reveal-mask" id="contact-title"><span class="reveal-mask__inner">Discutons de votre projet<br>ou d’une opportunité</span></h2>
+        <p class="contact__desc reveal-body">
           Disponible pour un poste de développeur web &amp; mobile, une mission freelance ou un échange technique.
         </p>
 
-        <div class="contact__actions">
-          <a class="btn btn--light" href="mailto:youssuf9900@gmail.com">youssuf9900@gmail.com ↗</a>
+        <div class="contact__actions" id="contact-actions">
+          <a class="btn btn--light" id="contact-primary-btn" href="mailto:youssuf9900@gmail.com">youssuf9900@gmail.com ↗</a>
           <a class="btn btn--dark-outline" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">Télécharger mon CV (PDF) ↓</a>
         </div>
 
-        <ul class="contact__links">
+        <ul class="contact__links reveal-links">
           <li><a href="tel:+221764735194">+221 76 473 51 94</a></li>
           <li><a href="https://github.com/yussuf9900" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
           <li><a href="https://www.linkedin.com/in/youssou-sall-96a293276/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
