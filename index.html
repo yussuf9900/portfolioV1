@@ -28,6 +28,7 @@
   <meta name="twitter:image" content="https://portfoliov1-pied.vercel.app/media/og-preview.png">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2316181C'/%3E%3Ctext x='11' y='43' font-size='27' fill='%23F3F1EA' font-family='sans-serif' font-weight='700'%3EYS%3C/text%3E%3Ccircle cx='52' cy='14' r='4' fill='%2300C4E8'/%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="/media/avatar-intro.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
@@ -40,7 +41,7 @@
       const saveData = Boolean(navigator.connection && navigator.connection.saveData);
       let seen = false;
       try {
-        seen = sessionStorage.getItem('ys_intro_seen') === '1';
+        seen = sessionStorage.getItem('ys_intro_v2_seen') === '1';
       } catch {}
       if (hasHash) root.classList.add('direct-anchor');
       if (saveData) root.classList.add('save-data');
@@ -54,53 +55,81 @@
 <body>
   <div class="paper-grain" aria-hidden="true"></div>
 
-  <!-- Écran d’introduction plein écran (1×/session, jamais sur #erga ni reduced-motion) -->
-  <div class="intro-splash" id="intro-splash" role="region" aria-label="Séquence d’ouverture Youssou Sall">
-    <div class="intro-splash__grid" aria-hidden="true"></div>
+  <!-- Écran d’introduction plein écran « Le signal » V2 (1×/session, jamais sur #erga ni reduced-motion) -->
+  <section class="intro-splash" id="intro-splash" role="region" aria-label="Introduction Le Signal">
+    <header class="intro-splash__header">
+      <p class="intro-splash__eyebrow">YS / PORTFOLIO</p>
+      <button type="button" class="intro-splash__skip" id="splash-skip">
+        Passer l’intro <span aria-hidden="true">↗</span>
+      </button>
+    </header>
+
     <div class="intro-splash__stage">
-      <svg class="intro-splash__svg" viewBox="0 0 640 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Repères d’architecture très fins -->
-        <path d="M0 152 H146 M494 152 H640" stroke="currentColor" stroke-width="1" stroke-opacity="0.14"/>
-        <circle cx="146" cy="152" r="3" fill="#F3F1EA" stroke="currentColor" stroke-opacity="0.22"/>
-        <circle cx="494" cy="152" r="3" fill="#F3F1EA" stroke="currentColor" stroke-opacity="0.22"/>
+      <div class="intro-splash__copy">
+        <p class="intro-splash__tag">INTRO / 01</p>
+        <strong>Le signal</strong>
+        <small>Code. Sécurité. Déploiement.</small>
+      </div>
 
-        <!-- Guides fins du monogramme YS -->
-        <g stroke="currentColor" stroke-width="1.5" stroke-opacity="0.14" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M168 62 L238 156 L308 62 M238 156 V242"/>
-          <path d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212"/>
-        </g>
+      <div class="intro-splash__visual" id="splash-visual">
+        <div class="intro-splash__tilt" id="splash-tilt">
+          <div class="intro-splash__subject">
+            <img
+              id="splash-avatar"
+              src="/media/avatar-intro.webp"
+              width="1000"
+              height="750"
+              decoding="sync"
+              fetchpriority="high"
+              alt="Youssou Sall, la paume ouverte devant un circuit lumineux"
+            >
+            <svg class="intro-splash__scene" viewBox="0 0 1448 1086" fill="none" aria-hidden="true">
+              <path class="intro-scan" d="M410 661H276l-95-70H50m190-257h101l71 48h76m-328 372h177l55-36h103m610-573h153l63 63h85m-77 578h64l74-74h73"/>
+              <path class="intro-scan intro-scan--glance" d="M245 89v823M472 148v620M1214 155v713M79 471h361"/>
+              <path class="intro-circuit" d="M340 506Q279 442 202 455H127l-57 48h-103m373 3q-52 59-16 97l82 79h55q58 0 89 48"/>
+              <path class="intro-circuit" d="M340 506Q278 427 203 422L140 335Q111 300 131 268H210Q280 267 307 220L360 152H434Q475 152 508 116L560 64H690"/>
 
-        <!-- Corps graphite du monogramme YS (se cristallise derrière la fibre lumineuse) -->
-        <g class="splash-ink" stroke="currentColor" stroke-width="14" stroke-linecap="square" stroke-linejoin="round">
-          <path class="splash-ink__y1" d="M168 62 L238 156 V242" pathLength="100"/>
-          <path class="splash-ink__y2" d="M308 62 L238 156" pathLength="100"/>
-          <path class="splash-ink__s" d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212" pathLength="100"/>
-        </g>
+              <path class="intro-fiber intro-part1" pathLength="100" d="M340 506Q278 427 203 422L140 335"/>
+              <path class="intro-fiber intro-part2" pathLength="100" d="M140 335Q111 300 131 268H210Q280 267 307 220L360 152"/>
+              <path class="intro-fiber intro-part3" pathLength="100" d="M360 152H434Q475 152 508 116L560 64H690"/>
 
-        <!-- Fibre lumineuse cyan électrique qui trace le monogramme YS -->
-        <g class="splash-fiber" stroke="#00C4E8" stroke-linecap="round" stroke-linejoin="round">
-          <path class="splash-fiber__leadin" d="M0 152 H146 L168 62" stroke-width="2.6" pathLength="100"/>
-          <path class="splash-fiber__y1" d="M168 62 L238 156 V242" stroke-width="4" pathLength="100"/>
-          <path class="splash-fiber__y2" d="M308 62 L238 156" stroke-width="4" pathLength="100"/>
-          <path class="splash-fiber__s" d="M476 92 C466 70, 442 60, 412 60 C376 60, 352 78, 352 104 C352 132, 380 142, 416 150 C454 158, 480 170, 480 202 C480 230, 452 246, 414 246 C380 246, 356 232, 346 212" stroke-width="4" pathLength="100"/>
-          <path class="splash-fiber__leadout" d="M494 152 L640 152.1" stroke-width="2.6" pathLength="100"/>
-        </g>
+              <g class="intro-node intro-node1" transform="translate(140 335)">
+                <circle r="22"/>
+                <path d="m-4-6-7 6 7 6m8-12 7 6-7 6"/>
+                <text x="-28" y="47" text-anchor="end">CODE</text>
+              </g>
+              <g class="intro-node intro-node2" transform="translate(360 152)">
+                <circle r="22"/>
+                <path d="M0-12 10-8v8c0 8-10 12-10 12S-10 8-10 0v-8zM-4 0l3 3 5-6"/>
+                <text x="-31" y="7" text-anchor="end">SÉCURITÉ</text>
+              </g>
+              <g class="intro-node intro-node3" transform="translate(560 64)">
+                <circle r="22"/>
+                <path d="m-10 6 10-12 10 12M-7 12H7"/>
+                <text x="-31" y="7" text-anchor="end">DÉPLOIEMENT</text>
+              </g>
 
-        <!-- Point d’impulsion cyan signature -->
-        <circle class="splash-dot" cx="494" cy="70" r="6" fill="#00C4E8"/>
-      </svg>
-
-      <p class="intro-splash__caption">
-        <span>Youssou Sall</span>
-        <span aria-hidden="true">·</span>
-        <span>Développeur web &amp; mobile</span>
-      </p>
+              <circle class="intro-ripple" cx="340" cy="506" r="26"/>
+              <circle class="intro-spark" cx="340" cy="506" r="12"/>
+            </svg>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="intro-splash__trigger"
+          id="splash-trigger"
+          aria-label="Activer le signal"
+          title="Activer le signal"
+        >+</button>
+      </div>
     </div>
 
-    <button type="button" class="intro-splash__skip" id="splash-skip">
-      Passer l’intro <span aria-hidden="true">→</span>
-    </button>
-  </div>
+    <footer class="intro-splash__foot">
+      <p class="intro-splash__status" id="splash-status" role="status">PRÊT</p>
+      <span class="intro-splash__meter" aria-hidden="true"><i></i></span>
+      <p class="intro-splash__aux">YS / SIGNAL DE LIVRAISON</p>
+    </footer>
+  </section>
 
   <a class="skip-link" href="#erga">Aller directement aux projets</a>
 
@@ -151,7 +180,11 @@
     </div>
   </div>
 
-  <main id="top">
+  <main id="top" class="site-main">
+    <!-- Fil conducteur continu : Accueil → Projets → Formation → Profil → Parcours → Contact -->
+    <div class="site-fiber" id="site-fiber" aria-hidden="true">
+      <svg class="site-fiber__svg" id="site-fiber-svg" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
     <!-- ===================================================================
          1. ACCUEIL — « LE SIGNAL »
          Trois calques indépendants (fond, médian, premier plan),
@@ -339,6 +372,17 @@
                 filter="url(#sig-cyan-glow)"
               />
 
+              <!-- Impulsion de passage depuis l’intro vers « Voir mes projets » -->
+              <path
+                class="hero-handoff-beam"
+                id="hero-handoff-beam"
+                d="M1280 212 C1100 288, 920 426, 742 544 C560 662, 412 738, 224 742"
+                stroke="#00C4E8"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                pathLength="100"
+              />
+
               <!-- Tête lumineuse de l’impulsion -->
               <circle class="sig-fiber-head" id="sig-fiber-head" cx="468" cy="910" r="4.5" fill="#00C4E8" filter="url(#sig-cyan-glow)"/>
 
@@ -381,7 +425,7 @@
             <span>Dakar, Sénégal · Web, mobile, sécurité &amp; déploiement</span>
           </p>
 
-          <h1 class="hero__name" id="hero-name">
+          <h1 class="hero__name" id="hero-name" tabindex="-1">
             <span class="hero__name-main hero-stagger hero-stagger--2">Youssou Sall</span>
             <span class="hero__role hero-stagger hero-stagger--3">Développeur web &amp; mobile</span>
           </h1>
@@ -391,7 +435,7 @@
           </p>
 
           <div class="hero__actions hero-stagger hero-stagger--5">
-            <a class="btn btn--primary" href="#erga">Voir mes projets <span aria-hidden="true">↓</span></a>
+            <a class="btn btn--primary" id="hero-cta-projects" href="#erga">Voir mes projets <span aria-hidden="true">↓</span></a>
             <a class="btn btn--secondary" id="hero-cv" href="/documents/CV-Youssou-Sall.pdf" download="CV-Youssou-Sall.pdf">
               Télécharger mon CV <span aria-hidden="true">↗</span>
             </a>
@@ -438,6 +482,9 @@
           </ol>
 
           <div class="hero-hud__controls">
+            <button type="button" class="hero-ctrl" id="replay-intro">
+              Rejouer l’intro
+            </button>
             <button type="button" class="hero-ctrl" id="motion-toggle" aria-pressed="false">
               Animations : actives
             </button>

@@ -252,6 +252,7 @@ function renderCatalog() {
     if (catalogEmptyText) {
       catalogEmptyText.textContent = `Aucun projet ne correspond à la combinaison « ${state.language} » et « ${state.framework} ».`;
     }
+    scheduleSiteFiberRebuild();
     return;
   }
 
@@ -268,6 +269,7 @@ function renderCatalog() {
     catalogGrid.innerHTML = visibleItems.map(renderCatalogCard).join('');
   }
   renderPagination(filtered.length, totalPages, startIdx, endIdx);
+  scheduleSiteFiberRebuild();
 }
 
 function resetFilters() {
@@ -577,53 +579,190 @@ if ('IntersectionObserver' in window) {
 }
 
 // =========================================================================
-// ÉCRAN D’INTRO PLEIN ÉCRAN (1×/session, jamais sur #erga ni reduced-motion)
+// ÉCRAN D’INTRO PLEIN ÉCRAN « LE SIGNAL » V2
+// (avatar exact + tilt curseur léger + déclencheur « + » / auto 1 s + handoff)
 // =========================================================================
 const introSplash = document.querySelector('#intro-splash');
 const splashSkipBtn = document.querySelector('#splash-skip');
+const splashTriggerBtn = document.querySelector('#splash-trigger');
+const splashVisual = document.querySelector('#splash-visual');
+const splashTilt = document.querySelector('#splash-tilt');
+const splashStatus = document.querySelector('#splash-status');
+const replayIntroBtn = document.querySelector('#replay-intro');
+const heroNameEl = document.querySelector('#hero-name');
+const heroCtaProjects = document.querySelector('#hero-cta-projects');
+const siteMainEl = document.querySelector('main.site-main');
+const siteHeaderEl = document.querySelector('#site-header');
+const siteFooterEl = document.querySelector('footer.site-footer');
+const skipLinkEl = document.querySelector('.skip-link');
 
-let splashTimer = 0;
+const INTRO_SESSION_KEY = 'ys_intro_v2_seen';
+let splashTimers = [];
 let splashExitTimer = 0;
+let handoffTimers = [];
 let splashActive = document.documentElement.classList.contains('splash-active');
+let splashRunning = false;
 
 function markIntroSeen() {
   try {
-    sessionStorage.setItem('ys_intro_seen', '1');
+    sessionStorage.setItem(INTRO_SESSION_KEY, '1');
   } catch {}
 }
 
-function dismissSplash(immediate = false) {
-  if (splashTimer) {
-    window.clearTimeout(splashTimer);
-    splashTimer = 0;
+function setPageInert(flag) {
+  for (const el of [skipLinkEl, siteHeaderEl, siteMainEl, siteFooterEl]) {
+    if (el) el.inert = flag;
   }
+}
+
+function scheduleSplash(fn, ms) {
+  splashTimers.push(window.setTimeout(fn, ms));
+}
+
+function clearSplashTimers() {
+  for (const id of splashTimers) window.clearTimeout(id);
+  splashTimers = [];
   if (splashExitTimer) {
     window.clearTimeout(splashExitTimer);
     splashExitTimer = 0;
   }
+}
 
+function clearHandoffTimers() {
+  for (const id of handoffTimers) window.clearTimeout(id);
+  handoffTimers = [];
+  heroEl?.classList.remove('is-handoff');
+  heroCtaProjects?.classList.remove('is-signal-lit');
+}
+
+function playHeroHandoff() {
+  clearHandoffTimers();
+  if (!heroEl || isMotionPaused()) return;
+  // Relance propre de l’impulsion du décor vers « Voir mes projets »
+  void heroEl.offsetWidth;
+  heroEl.classList.add('is-handoff');
+  handoffTimers.push(
+    window.setTimeout(() => {
+      heroCtaProjects?.classList.add('is-signal-lit');
+    }, 360)
+  );
+  handoffTimers.push(
+    window.setTimeout(() => {
+      heroEl.classList.remove('is-handoff');
+    }, 920)
+  );
+  handoffTimers.push(
+    window.setTimeout(() => {
+      heroCtaProjects?.classList.remove('is-signal-lit');
+    }, 1220)
+  );
+}
+
+function startSplashSignal() {
+  if (!splashActive || splashRunning || !introSplash) return;
+  clearSplashTimers();
+  splashRunning = true;
+
+  if (splashTriggerBtn) {
+    const hadFocus = document.activeElement === splashTriggerBtn;
+    splashTriggerBtn.setAttribute('aria-disabled', 'true');
+    if (hadFocus) splashSkipBtn?.focus({ preventScroll: true });
+  }
+
+  introSplash.classList.add('is-running');
+  if (splashStatus) splashStatus.textContent = '01 / CODE EN COURS';
+
+  scheduleSplash(() => {
+    if (splashStatus) splashStatus.textContent = '02 / SÉCURITÉ VALIDÉE';
+  }, 880);
+
+  scheduleSplash(() => {
+    if (splashStatus) splashStatus.textContent = '03 / DÉPLOIEMENT ACTIF';
+  }, 1340);
+
+  scheduleSplash(() => {
+    closeSplash({ immediate: false, withHandoff: true });
+  }, 1920);
+}
+
+function closeSplash({ immediate = false, withHandoff = false } = {}) {
+  clearSplashTimers();
   const wasActive = splashActive;
   splashActive = false;
+  splashRunning = false;
   markIntroSeen();
+  setPageInert(false);
+  document.body.style.overflow = '';
+  splashTilt?.style.removeProperty('--rx');
+  splashTilt?.style.removeProperty('--ry');
 
   if (immediate || !wasActive) {
+    clearHandoffTimers();
     document.documentElement.classList.remove('splash-active', 'splash-exiting');
-    if (introSplash) introSplash.hidden = true;
+    if (introSplash) {
+      introSplash.classList.remove('is-running');
+      introSplash.hidden = true;
+    }
     sigStartTime = performance.now();
+    if (wasActive) {
+      heroNameEl?.focus({ preventScroll: true });
+    }
     return;
   }
 
   document.documentElement.classList.add('splash-exiting');
   sigStartTime = performance.now();
+  heroNameEl?.focus({ preventScroll: true });
+
+  if (withHandoff && !isMotionPaused()) {
+    playHeroHandoff();
+  }
 
   splashExitTimer = window.setTimeout(() => {
     document.documentElement.classList.remove('splash-active', 'splash-exiting');
-    if (introSplash) introSplash.hidden = true;
-  }, 500);
+    if (introSplash) {
+      introSplash.classList.remove('is-running');
+      introSplash.hidden = true;
+    }
+  }, 430);
+}
+
+function openSplash() {
+  if (!introSplash || isMotionPaused()) {
+    closeSplash({ immediate: true, withHandoff: false });
+    return;
+  }
+  clearSplashTimers();
+  clearHandoffTimers();
+  splashActive = true;
+  splashRunning = false;
+  markIntroSeen();
+  setPageInert(true);
+  document.body.style.overflow = 'hidden';
+
+  document.documentElement.classList.remove('splash-exiting');
+  document.documentElement.classList.add('splash-active');
+  introSplash.classList.remove('is-running');
+  introSplash.hidden = false;
+
+  const subjectEl = introSplash.querySelector('.intro-splash__subject');
+  if (subjectEl) {
+    subjectEl.style.animation = 'none';
+    void subjectEl.offsetWidth;
+    subjectEl.style.animation = '';
+  }
+
+  splashTilt?.style.removeProperty('--rx');
+  splashTilt?.style.removeProperty('--ry');
+  splashTriggerBtn?.removeAttribute('aria-disabled');
+  if (splashStatus) splashStatus.textContent = 'PRÊT';
+
+  splashSkipBtn?.focus({ preventScroll: true });
+  scheduleSplash(startSplashSignal, 1000);
 }
 
 // =========================================================================
-// MISE EN SCÈNE ACCUEIL « LE SIGNAL » (inchangée : 3 calques, curseur, scroll)
+// MISE EN SCÈNE ACCUEIL « LE SIGNAL » (3 calques, curseur, scroll)
 // =========================================================================
 const heroEl = document.querySelector('#hero');
 const planeBg = document.querySelector('#hero-plane-bg');
@@ -684,17 +823,44 @@ function endIntro() {
   }
 }
 
-if (splashActive) {
-  if (introSplash) introSplash.hidden = false;
-  markIntroSeen();
-  // Sortie automatique entre 2 et 3 secondes (2,45 s → fondu 0,5 s)
-  splashTimer = window.setTimeout(() => dismissSplash(false), 2450);
+if (splashActive && !isMotionPaused()) {
+  openSplash();
 } else {
-  if (introSplash) introSplash.hidden = true;
+  closeSplash({ immediate: true, withHandoff: false });
 }
 
 splashSkipBtn?.addEventListener('click', () => {
-  dismissSplash(false);
+  closeSplash({ immediate: true, withHandoff: false });
+});
+
+splashTriggerBtn?.addEventListener('click', () => {
+  startSplashSignal();
+});
+
+replayIntroBtn?.addEventListener('click', () => {
+  if (isMotionPaused()) return;
+  openSplash();
+});
+
+introSplash?.addEventListener(
+  'pointermove',
+  event => {
+    if (!splashActive || !splashTilt || !splashVisual) return;
+    if (!canTrackPointer() || event.pointerType !== 'mouse') return;
+    const rect = splashVisual.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const clamp = v => Math.max(-1, Math.min(1, v));
+    const nx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    const ny = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    splashTilt.style.setProperty('--ry', `${(nx * 6.5).toFixed(2)}deg`);
+    splashTilt.style.setProperty('--rx', `${(-ny * 3.8).toFixed(2)}deg`);
+  },
+  { passive: true }
+);
+
+introSplash?.addEventListener('pointerleave', () => {
+  splashTilt?.style.removeProperty('--rx');
+  splashTilt?.style.removeProperty('--ry');
 });
 
 if (introActive) {
@@ -709,12 +875,519 @@ skipIntroBtn?.addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && splashActive) {
-    dismissSplash(false);
-  } else if (event.key === 'Escape' && introActive) {
+  if (splashActive) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSplash({ immediate: true, withHandoff: false });
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      const canFocusTrigger =
+        splashTriggerBtn && splashTriggerBtn.getAttribute('aria-disabled') !== 'true';
+      if (document.activeElement === splashSkipBtn && canFocusTrigger) {
+        splashTriggerBtn.focus();
+      } else {
+        splashSkipBtn?.focus();
+      }
+    }
+    return;
+  }
+  if (event.key === 'Escape' && introActive) {
     endIntro();
   }
 });
+
+// =========================================================================
+// FIL CONDUCTEUR CONTINU SUR TOUT LE PORTFOLIO (dans les marges)
+// Accueil → Projets et catalogue → Formation → Profil → Parcours → Contact
+// =========================================================================
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const siteFiberRoot = document.querySelector('#site-fiber');
+const siteFiberSvg = document.querySelector('#site-fiber-svg');
+
+const FIBER_MILESTONES = [
+  { id: 'accueil', selector: '#hero', label: '01 ACCUEIL', side: 'right', dark: false },
+  { id: 'projets', selector: '#erga', label: '02 PROJETS', side: 'left', dark: false },
+  { id: 'formation', selector: '#formation', label: '03 FORMATION', side: 'right', dark: false },
+  { id: 'profil', selector: '#profil', label: '04 PROFIL', side: 'left', dark: false },
+  { id: 'parcours', selector: '#parcours', label: '05 PARCOURS', side: 'right', dark: false },
+  { id: 'contact', selector: '#contact', label: '06 CONTACT', side: 'left', dark: true }
+];
+
+const siteFiber = {
+  totalLen: 0,
+  startY: 0,
+  endY: 0,
+  curLen: 0,
+  targetLen: 0,
+  glowPath: null,
+  progressPath: null,
+  sparkHaloEl: null,
+  sparkEl: null,
+  subdotEl: null,
+  subdotLen: 0,
+  nodes: [],
+  rebuildTimer: 0,
+  lastWidth: 0,
+  lastHeight: 0
+};
+
+function createSvgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+function appendFiberCrossover(parts, xFrom, xTo, yCross, radius = 24) {
+  const dir = xTo > xFrom ? 1 : -1;
+  const r = Math.min(radius, Math.abs(xTo - xFrom) * 0.25);
+  const lead = r * 1.45;
+  parts.push(`L ${xFrom.toFixed(1)} ${(yCross - r).toFixed(1)}`);
+  parts.push(
+    `C ${xFrom.toFixed(1)} ${(yCross - r * 0.24).toFixed(1)}, ${(xFrom + dir * r * 0.24).toFixed(1)} ${yCross.toFixed(1)}, ${(xFrom + dir * lead).toFixed(1)} ${yCross.toFixed(1)}`
+  );
+  parts.push(`L ${(xTo - dir * lead).toFixed(1)} ${yCross.toFixed(1)}`);
+  parts.push(
+    `C ${(xTo - dir * r * 0.24).toFixed(1)} ${yCross.toFixed(1)}, ${xTo.toFixed(1)} ${(yCross + r * 0.24).toFixed(1)}, ${xTo.toFixed(1)} ${(yCross + r).toFixed(1)}`
+  );
+}
+
+function buildSiteFiber() {
+  if (!siteFiberRoot || !siteFiberSvg || !siteMainEl) return;
+
+  const mainRect = siteMainEl.getBoundingClientRect();
+  const W = Math.round(mainRect.width);
+  const H = Math.round(siteMainEl.scrollHeight);
+  if (W < 100 || H < 300) return;
+
+  siteFiber.lastWidth = W;
+  siteFiber.lastHeight = H;
+
+  const isDesktop = W >= 1024;
+  const sampleContainer = document.querySelector('#erga > .container');
+  let contentLeft = isDesktop ? 48 : 28;
+  if (sampleContainer) {
+    const cRect = sampleContainer.getBoundingClientRect();
+    const padL = parseFloat(window.getComputedStyle(sampleContainer).paddingLeft) || 0;
+    contentLeft = Math.max(24, cRect.left - mainRect.left + padL);
+  }
+
+  // Marges strictement hors du texte, des cartes et des boutons
+  const xL = isDesktop ? Math.max(16, Math.min(contentLeft * 0.4, contentLeft - 28)) : 11;
+  const xR = isDesktop ? W - xL : 11;
+  const showTags = isDesktop && contentLeft >= 54;
+
+  const measured = [];
+  for (const m of FIBER_MILESTONES) {
+    const el = document.querySelector(m.selector);
+    if (!el) continue;
+    const rect = el.getBoundingClientRect();
+    const cs = window.getComputedStyle(el);
+    const padTop = parseFloat(cs.paddingTop) || 0;
+    const top = rect.top - mainRect.top;
+    measured.push({
+      ...m,
+      el,
+      top,
+      height: rect.height,
+      padTop
+    });
+  }
+  if (measured.length < 2) return;
+
+  const contactItem = measured.find(m => m.id === 'contact');
+  const contactSplit = contactItem ? Math.max(0.05, Math.min(0.99, contactItem.top / H)) : 0.95;
+
+  const pathParts = [];
+  const guideParts = [];
+  const nodeSpecs = [];
+  const prefixDs = [];
+
+  let startY = 0;
+  const endY = Math.max(200, H - 38);
+  let catalogDot = null;
+
+  if (isDesktop) {
+    const heroItem = measured[0];
+    // Démarre dans la marge droite du hero en prolongement de la fibre Déploiement
+    startY = Math.max(120, Math.min(heroItem.top + heroItem.height * 0.51, heroItem.top + heroItem.height - 150));
+    const guideOffset = 6;
+
+    pathParts.push(`M ${xR.toFixed(1)} ${startY.toFixed(1)}`);
+    guideParts.push(`M ${(xR + guideOffset).toFixed(1)} ${startY.toFixed(1)}`);
+
+    let curX = xR;
+    let curGuideX = xR + guideOffset;
+
+    measured.forEach((item, idx) => {
+      const targetX = item.side === 'left' ? xL : xR;
+      const targetGuideX = item.side === 'left' ? Math.max(6, xL - guideOffset) : Math.min(W - 6, xR + guideOffset);
+
+      let nodeY;
+      if (idx === 0) {
+        nodeY = Math.min(item.top + item.height - 96, startY + 72);
+      } else {
+        // Courbe de raccordement strictement dans le padding vide en tête de section
+        const safeBand = Math.max(48, item.padTop);
+        const crossR = Math.min(24, Math.max(14, safeBand * 0.28));
+        const yCross = item.top + Math.min(30, safeBand * 0.42);
+
+        if (targetX !== curX) {
+          appendFiberCrossover(pathParts, curX, targetX, yCross, crossR);
+          appendFiberCrossover(guideParts, curGuideX, targetGuideX, yCross - 5, crossR);
+          curX = targetX;
+          curGuideX = targetGuideX;
+        }
+        nodeY = Math.max(yCross + crossR + 18, item.top + item.padTop + 34);
+      }
+
+      nodeY = Math.min(nodeY, endY - 28);
+      pathParts.push(`L ${curX.toFixed(1)} ${nodeY.toFixed(1)}`);
+      guideParts.push(`L ${curGuideX.toFixed(1)} ${nodeY.toFixed(1)}`);
+
+      prefixDs.push(pathParts.join(' '));
+      nodeSpecs.push({
+        id: item.id,
+        label: item.label,
+        side: item.side,
+        dark: item.dark,
+        sectionTop: item.top,
+        x: curX,
+        y: nodeY
+      });
+
+      // Repère discret au niveau du catalogue (dans la longue section Projets)
+      if (item.id === 'projets' && catalogSection) {
+        const catTop = catalogSection.getBoundingClientRect().top - mainRect.top;
+        const catY = catTop + 30;
+        if (catY > nodeY + 80 && catY < endY - 80) {
+          pathParts.push(`L ${curX.toFixed(1)} ${catY.toFixed(1)}`);
+          guideParts.push(`L ${curGuideX.toFixed(1)} ${catY.toFixed(1)}`);
+          catalogDot = { x: curX, y: catY, prefixD: pathParts.join(' ') };
+        }
+      }
+    });
+
+    pathParts.push(`L ${curX.toFixed(1)} ${endY.toFixed(1)}`);
+    guideParts.push(`L ${curGuideX.toFixed(1)} ${endY.toFixed(1)}`);
+  } else {
+    // Mobile / tablette : une seule piste latérale sobre et légère dans la marge gauche
+    const heroItem = measured[0];
+    startY = Math.max(84, heroItem.top + 88);
+    pathParts.push(`M ${xL.toFixed(1)} ${startY.toFixed(1)}`);
+
+    measured.forEach((item, idx) => {
+      const nodeY =
+        idx === 0
+          ? Math.max(startY + 34, item.top + Math.min(item.height * 0.42, 220))
+          : Math.min(endY - 24, item.top + Math.max(24, item.padTop * 0.55) + 18);
+      pathParts.push(`L ${xL.toFixed(1)} ${nodeY.toFixed(1)}`);
+      prefixDs.push(pathParts.join(' '));
+      nodeSpecs.push({
+        id: item.id,
+        label: item.label,
+        side: 'left',
+        dark: item.dark,
+        sectionTop: item.top,
+        x: xL,
+        y: nodeY
+      });
+    });
+
+    pathParts.push(`L ${xL.toFixed(1)} ${endY.toFixed(1)}`);
+  }
+
+  const fullD = pathParts.join(' ');
+  const fullGuideD = guideParts.join(' ');
+
+  siteFiberSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  siteFiberSvg.replaceChildren();
+
+  // Dégradés verticaux pour adapter le rail de base entre sections ivoire et section Contact sombre
+  const defs = createSvgEl('defs');
+
+  const baseGrad = createSvgEl('linearGradient', {
+    id: 'sf-base-grad',
+    gradientUnits: 'userSpaceOnUse',
+    x1: '0',
+    y1: '0',
+    x2: '0',
+    y2: String(H)
+  });
+  const splitPct = `${(contactSplit * 100).toFixed(3)}%`;
+  baseGrad.append(
+    createSvgEl('stop', { offset: '0%', 'stop-color': '#16181C', 'stop-opacity': '0.24' }),
+    createSvgEl('stop', { offset: splitPct, 'stop-color': '#16181C', 'stop-opacity': '0.24' }),
+    createSvgEl('stop', { offset: splitPct, 'stop-color': '#F3F1EA', 'stop-opacity': '0.28' }),
+    createSvgEl('stop', { offset: '100%', 'stop-color': '#F3F1EA', 'stop-opacity': '0.28' })
+  );
+
+  const guideGrad = createSvgEl('linearGradient', {
+    id: 'sf-guide-grad',
+    gradientUnits: 'userSpaceOnUse',
+    x1: '0',
+    y1: '0',
+    x2: '0',
+    y2: String(H)
+  });
+  guideGrad.append(
+    createSvgEl('stop', { offset: '0%', 'stop-color': '#16181C', 'stop-opacity': '0.11' }),
+    createSvgEl('stop', { offset: splitPct, 'stop-color': '#16181C', 'stop-opacity': '0.11' }),
+    createSvgEl('stop', { offset: splitPct, 'stop-color': '#F3F1EA', 'stop-opacity': '0.14' }),
+    createSvgEl('stop', { offset: '100%', 'stop-color': '#F3F1EA', 'stop-opacity': '0.14' })
+  );
+
+  defs.append(baseGrad, guideGrad);
+  siteFiberSvg.append(defs);
+
+  if (isDesktop && fullGuideD) {
+    siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__guide', d: fullGuideD }));
+  }
+
+  siteFiberSvg.append(createSvgEl('path', { class: 'site-fiber__base', d: fullD }));
+
+  const glowPath = isDesktop
+    ? createSvgEl('path', {
+        class: 'site-fiber__glow',
+        id: 'site-fiber-glow',
+        d: fullD
+      })
+    : null;
+  if (glowPath) siteFiberSvg.append(glowPath);
+
+  const progressPath = createSvgEl('path', {
+    class: 'site-fiber__progress',
+    id: 'site-fiber-progress',
+    d: fullD
+  });
+  siteFiberSvg.append(progressPath);
+
+  // Mesure exacte des longueurs curvilignes par préfixe SVG
+  const measurer = createSvgEl('path', { fill: 'none', stroke: 'none' });
+  siteFiberSvg.append(measurer);
+
+  const totalLen = progressPath.getTotalLength();
+  const builtNodes = [];
+
+  let subdotEl = null;
+  let subdotLen = 0;
+  if (catalogDot) {
+    measurer.setAttribute('d', catalogDot.prefixD);
+    subdotLen = measurer.getTotalLength();
+    subdotEl = createSvgEl('circle', {
+      class: 'site-fiber__subdot',
+      cx: catalogDot.x.toFixed(1),
+      cy: catalogDot.y.toFixed(1),
+      r: '3.2'
+    });
+    siteFiberSvg.append(subdotEl);
+  }
+
+  nodeSpecs.forEach((spec, idx) => {
+    measurer.setAttribute('d', prefixDs[idx]);
+    const arcLen = measurer.getTotalLength();
+
+    const g = createSvgEl('g', {
+      class: `site-fiber__node${spec.dark ? ' site-fiber__node--dark' : ''}`,
+      'data-fiber-node': spec.id,
+      transform: `translate(${spec.x.toFixed(1)} ${spec.y.toFixed(1)})`
+    });
+
+    const haloR = isDesktop ? 12 : 8.5;
+    const ringR = isDesktop ? 6 : 4.4;
+    const coreR = isDesktop ? 2.5 : 1.9;
+
+    g.append(
+      createSvgEl('circle', { class: 'sf-halo', r: String(haloR) }),
+      createSvgEl('circle', { class: 'sf-ring', r: String(ringR) }),
+      createSvgEl('circle', { class: 'sf-core', r: String(coreR) })
+    );
+
+    if (showTags) {
+      // Étiquette verticale dans la marge extérieure (jamais côté contenu)
+      const tagOffset = spec.side === 'left' ? -13 : 13;
+      const rot = spec.side === 'left' ? -90 : 90;
+      const tag = createSvgEl('text', {
+        class: 'sf-tag',
+        transform: `translate(${tagOffset} 16) rotate(${rot})`,
+        'text-anchor': spec.side === 'left' ? 'end' : 'start'
+      });
+      tag.textContent = spec.label;
+      g.append(tag);
+    }
+
+    siteFiberSvg.append(g);
+    builtNodes.push({
+      ...spec,
+      arcLen,
+      el: g
+    });
+  });
+
+  measurer.remove();
+
+  // Terminal discret en bas de Contact
+  const lastX = nodeSpecs[nodeSpecs.length - 1]?.x ?? xL;
+  siteFiberSvg.append(
+    createSvgEl('circle', {
+      cx: lastX.toFixed(1),
+      cy: endY.toFixed(1),
+      r: '2.6',
+      fill: '#00C4E8',
+      opacity: '0.55'
+    })
+  );
+
+  const sparkHaloEl = isDesktop
+    ? createSvgEl('circle', {
+        class: 'site-fiber__spark-halo',
+        id: 'site-fiber-spark-halo',
+        cx: xR.toFixed(1),
+        cy: startY.toFixed(1),
+        r: '10'
+      })
+    : null;
+  if (sparkHaloEl) siteFiberSvg.append(sparkHaloEl);
+
+  const sparkEl = createSvgEl('circle', {
+    class: 'site-fiber__spark',
+    id: 'site-fiber-spark',
+    cx: (isDesktop ? xR : xL).toFixed(1),
+    cy: startY.toFixed(1),
+    r: isDesktop ? '4.2' : '3.2'
+  });
+  siteFiberSvg.append(sparkEl);
+
+  siteFiber.totalLen = totalLen;
+  siteFiber.startY = startY;
+  siteFiber.endY = endY;
+  siteFiber.glowPath = glowPath;
+  siteFiber.progressPath = progressPath;
+  siteFiber.sparkHaloEl = sparkHaloEl;
+  siteFiber.sparkEl = sparkEl;
+  siteFiber.subdotEl = subdotEl;
+  siteFiber.subdotLen = subdotLen;
+  siteFiber.nodes = builtNodes;
+
+  siteFiberRoot.dataset.mode = isDesktop ? 'desktop' : 'mobile';
+  updateSiteFiberScroll(true);
+}
+
+function updateSiteFiberScroll(snap = false) {
+  if (!siteFiber.progressPath || !siteFiber.totalLen || !siteFiber.nodes.length || !siteMainEl) return;
+
+  const mainTopInDoc = siteMainEl.getBoundingClientRect().top + window.scrollY;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const scrollFrac = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+
+  // Position focale dans <main> : suit la lecture de haut en bas (réversible à la remontée)
+  const viewportFocusOffset = window.innerHeight * (0.28 + 0.44 * scrollFrac);
+  const focusY =
+    window.scrollY <= 2
+      ? siteFiber.nodes[0].y
+      : scrollFrac >= 0.995
+        ? siteFiber.endY
+        : window.scrollY - mainTopInDoc + viewportFocusOffset;
+
+  // Interpolation linéaire par morceaux entre repères de sections
+  const anchors = [
+    { y: siteFiber.startY, len: 0 },
+    ...siteFiber.nodes.map(n => ({ y: n.y, len: n.arcLen })),
+    { y: siteFiber.endY, len: siteFiber.totalLen }
+  ];
+
+  let targetLen = 0;
+  if (focusY <= anchors[0].y) {
+    targetLen = anchors[0].len;
+  } else if (focusY >= anchors[anchors.length - 1].y) {
+    targetLen = anchors[anchors.length - 1].len;
+  } else {
+    for (let i = 0; i < anchors.length - 1; i++) {
+      const a = anchors[i];
+      const b = anchors[i + 1];
+      if (focusY >= a.y && focusY <= b.y) {
+        const span = Math.max(1, b.y - a.y);
+        const ratio = (focusY - a.y) / span;
+        targetLen = a.len + ratio * (b.len - a.len);
+        break;
+      }
+    }
+  }
+
+  siteFiber.targetLen = Math.max(0, Math.min(siteFiber.totalLen, targetLen));
+
+  const paused = isMotionPaused();
+  const delta = siteFiber.targetLen - siteFiber.curLen;
+  if (snap || paused || Math.abs(delta) > window.innerHeight * 2.5) {
+    siteFiber.curLen = siteFiber.targetLen;
+  } else {
+    siteFiber.curLen += delta * 0.34;
+    if (Math.abs(siteFiber.targetLen - siteFiber.curLen) < 0.4) {
+      siteFiber.curLen = siteFiber.targetLen;
+    }
+  }
+
+  if (!paused) {
+    const dashLen = `${siteFiber.totalLen.toFixed(1)}`;
+    const dashOffset = `${Math.max(0, siteFiber.totalLen - siteFiber.curLen).toFixed(1)}`;
+    siteFiber.progressPath.style.strokeDasharray = dashLen;
+    siteFiber.progressPath.style.strokeDashoffset = dashOffset;
+    if (siteFiber.glowPath) {
+      siteFiber.glowPath.style.strokeDasharray = dashLen;
+      siteFiber.glowPath.style.strokeDashoffset = dashOffset;
+    }
+
+    if (siteFiber.sparkEl) {
+      const pt = siteFiber.progressPath.getPointAtLength(
+        Math.max(0, Math.min(siteFiber.totalLen, siteFiber.curLen))
+      );
+      const sx = pt.x.toFixed(1);
+      const sy = pt.y.toFixed(1);
+      siteFiber.sparkEl.setAttribute('cx', sx);
+      siteFiber.sparkEl.setAttribute('cy', sy);
+      if (siteFiber.sparkHaloEl) {
+        siteFiber.sparkHaloEl.setAttribute('cx', sx);
+        siteFiber.sparkHaloEl.setAttribute('cy', sy);
+      }
+    }
+  }
+
+  if (siteFiber.subdotEl) {
+    siteFiber.subdotEl.classList.toggle('is-passed', paused || siteFiber.curLen >= siteFiber.subdotLen - 8);
+  }
+
+  // Éclaire le nœud de la section visible
+  const refY = window.scrollY - mainTopInDoc + window.innerHeight * 0.36;
+  let activeIdx = 0;
+  if (scrollFrac >= 0.96) {
+    activeIdx = siteFiber.nodes.length - 1;
+  } else {
+    for (let i = 0; i < siteFiber.nodes.length; i++) {
+      if (refY >= siteFiber.nodes[i].sectionTop - 24) {
+        activeIdx = i;
+      }
+    }
+  }
+
+  siteFiber.nodes.forEach((node, idx) => {
+    node.el.classList.toggle('is-active', idx === activeIdx);
+    node.el.classList.toggle('is-passed', idx < activeIdx);
+  });
+
+  if (siteFiberRoot) {
+    siteFiberRoot.dataset.activeSection = siteFiber.nodes[activeIdx]?.id || 'accueil';
+    siteFiberRoot.dataset.progress = (siteFiber.curLen / siteFiber.totalLen).toFixed(4);
+  }
+}
+
+function scheduleSiteFiberRebuild() {
+  if (siteFiber.rebuildTimer) window.clearTimeout(siteFiber.rebuildTimer);
+  siteFiber.rebuildTimer = window.setTimeout(() => {
+    siteFiber.rebuildTimer = 0;
+    buildSiteFiber();
+  }, 60);
+}
 
 // Calcul précis de la position fractionnaire (0..1) de chaque nœud sur sa fibre SVG
 function mapNodesToPath(pathEl, nodes) {
@@ -927,6 +1600,9 @@ function tick(now) {
     updateSignalFiber(now);
   }
 
+  // 4. Fil conducteur continu sur tout le portfolio (avance / recule au défilement)
+  updateSiteFiberScroll(false);
+
   rafId = window.requestAnimationFrame(tick);
 }
 
@@ -948,13 +1624,15 @@ function syncMotionState() {
   document.body.classList.toggle('motion-paused', paused);
 
   if (paused) {
-    dismissSplash(true);
+    closeSplash({ immediate: true, withHandoff: false });
     endIntro();
     stopMotionLoop();
     resetTransforms();
+    updateSiteFiberScroll(true);
   } else {
     scrollState.cur = readScrollProgress();
     scrollState.target = scrollState.cur;
+    updateSiteFiberScroll(true);
     startMotionLoop();
   }
 
@@ -993,9 +1671,35 @@ window.addEventListener(
   () => {
     desktopSignalMap = mapNodesToPath(desktopPulsePath, desktopNodes);
     mobileSignalMap = mapNodesToPath(mobilePulsePath, mobileNodes);
+    scheduleSiteFiberRebuild();
   },
   { passive: true }
 );
+
+window.addEventListener(
+  'scroll',
+  () => {
+    if (isMotionPaused()) {
+      updateSiteFiberScroll(true);
+    }
+  },
+  { passive: true }
+);
+
+if ('ResizeObserver' in window && siteMainEl) {
+  const fiberResizeObserver = new ResizeObserver(() => {
+    const curW = Math.round(siteMainEl.getBoundingClientRect().width);
+    const curH = Math.round(siteMainEl.scrollHeight);
+    if (Math.abs(curW - siteFiber.lastWidth) > 2 || Math.abs(curH - siteFiber.lastHeight) > 8) {
+      scheduleSiteFiberRebuild();
+    }
+  });
+  fiberResizeObserver.observe(siteMainEl);
+}
+
+window.addEventListener('load', () => {
+  buildSiteFiber();
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -1045,4 +1749,5 @@ if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
 renderCatalog();
 renderFormationSection();
+buildSiteFiber();
 syncMotionState();
